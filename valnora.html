@@ -1,0 +1,3902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELNORA — Wear Your Identity | Luxury Fashion Store Demo</title>
+  <meta name="description" content="VELNORA is a contemporary fashion destination where modern aesthetics meet timeless elegance. Discover thoughtfully curated styles designed to express your individuality." />
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7F5F0',
+            champagne: '#E8DFD0',
+            charcoal: '#171717',
+            gold: '#B79B72',
+            obsidian: '#111111'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React 18, ReactDOM 18, Babel Standalone, Framer Motion & Lucide Icons -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #F7F5F0;
+      color: #111111;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+    }
+    .font-serif {
+      font-family: var(--font-serif);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const {
+      createContext,
+      useContext,
+      useState,
+      useEffect,
+      useMemo,
+      Component
+    } = React;
+
+    // Safely resolve Framer Motion globals with fallback if offline/blocked
+    const FM = window.Motion || window.FramerMotion || {};
+    const motion = FM.motion || new Proxy({}, {
+      get: (_, tag) => (props) => React.createElement(tag, props)
+    });
+    const AnimatePresence = FM.AnimatePresence || (({ children }) => children);
+
+    // Lightweight inline SVG icon wrapper + Lucide sync
+    const Icon = ({ name, className = 'w-4 h-4' }) => {
+      const icons = {
+        bag: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        ),
+        search: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        ),
+        menu: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
+        ),
+        x: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        ),
+        plus: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+        ),
+        minus: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+          </svg>
+        ),
+        trash: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+        ),
+        arrowRight: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        ),
+        chevronRight: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        ),
+        star: (
+          <svg className={className} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+        ),
+        checkCircle: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        ),
+        check: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        ),
+        sliders: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="21" x2="14" y1="4" y2="4" />
+            <line x1="10" x2="3" y1="4" y2="4" />
+            <line x1="21" x2="12" y1="12" y2="12" />
+            <line x1="8" x2="3" y1="12" y2="12" />
+            <line x1="21" x2="16" y1="20" y2="20" />
+            <line x1="12" x2="3" y1="20" y2="20" />
+            <circle cx="12" cy="4" r="2" />
+            <circle cx="10" cy="12" r="2" />
+            <circle cx="14" cy="20" r="2" />
+          </svg>
+        ),
+        sparkles: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+          </svg>
+        ),
+        shield: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        ),
+        smartphone: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+            <path d="M12 18h.01" />
+          </svg>
+        ),
+        globe: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" />
+          </svg>
+        ),
+        layers: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+            <path d="m2 12 8.58 3.91a2 2 0 0 0 1.66 0L22 12" />
+            <path d="m2 17 8.58 3.91a2 2 0 0 0 1.66 0L22 17" />
+          </svg>
+        ),
+        whatsapp: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+        ),
+        instagram: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+          </svg>
+        ),
+        facebook: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+          </svg>
+        ),
+        alert: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" x2="12" y1="8" y2="12" />
+            <line x1="12" x2="12.01" y1="16" y2="16" />
+          </svg>
+        ),
+        layout: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+            <line x1="3" x2="21" y1="9" y2="9" />
+            <line x1="9" x2="9" y1="21" y2="9" />
+          </svg>
+        ),
+        share: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+            <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+          </svg>
+        ),
+        copy: (
+          <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+        )
+      };
+      return icons[name] || null;
+    };
+
+    // ========================================================================
+    // 1. CENTRAL SITE CONFIGURATION
+    // ========================================================================
+    const SITE_CONFIG = {
+      brandName: 'VELNORA',
+      tagline: 'Wear Your Identity.',
+      description:
+        'VELNORA is a contemporary fashion destination where modern aesthetics meet timeless elegance. Discover thoughtfully curated styles designed to express your individuality.',
+      // REPLACE THIS PLACEHOLDER NUMBER WITH YOUR REAL WHATSAPP NUMBER (WITH COUNTRY CODE, NO '+' OR SPACES)
+      whatsappNumber: '919876543210',
+      whatsappInquiryMessage:
+        "Hello! I visited your VELNORA clothing store demo website and I'm interested in getting a similar e-commerce website for my clothing business. Please share your pricing and development details.",
+      getWhatsAppUrl() {
+        const encoded = encodeURIComponent(this.whatsappInquiryMessage);
+        return `https://wa.me/${this.whatsappNumber}?text=${encoded}`;
+      },
+      socialLinks: {
+        instagram: 'https://instagram.com',
+        facebook: 'https://facebook.com',
+        pinterest: 'https://pinterest.com'
+      }
+    };
+
+    // ========================================================================
+    // 2. CATEGORIES & 24 SAMPLE FASHION PRODUCTS
+    // ========================================================================
+    const CATEGORIES_DATA = [
+      {
+        id: 'cat-men',
+        name: "Men's Fashion",
+        slug: 'Men',
+        countLabel: 'Tailored & Everyday',
+        image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'cat-women',
+        name: "Women's Fashion",
+        slug: 'Women',
+        countLabel: 'Editorial & Effortless',
+        image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'cat-streetwear',
+        name: 'Streetwear',
+        slug: 'Streetwear',
+        countLabel: 'Urban Silhouettes',
+        image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'cat-accessories',
+        name: 'Accessories',
+        slug: 'Accessories',
+        countLabel: 'Finishing Details',
+        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    const COLOR_HEX_MAP = {
+      Ivory: '#F5F2EB',
+      Obsidian: '#141414',
+      Champagne: '#E5D5BC',
+      White: '#FFFFFF',
+      Indigo: '#2B3A55',
+      Charcoal: '#2E2E2E',
+      Sand: '#D6C5AD',
+      Olive: '#555E47',
+      Sage: '#8FA08E',
+      Terracotta: '#C26D53',
+      Espresso: '#463228',
+      Gold: '#C8A96E',
+      Tortoise: '#6E472B'
+    };
+
+    const PRODUCTS_DATA = [
+      {
+        id: 'vln-001',
+        name: 'Essential Oversized T-Shirt',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Essentials', 'Streetwear'],
+        price: 899,
+        originalPrice: 1299,
+        description: 'Crafted from 240 GSM combed organic cotton with a structured dropped-shoulder silhouette. Engineered for effortless drape and breathable everyday luxury.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS', 'XXL'],
+        colors: ['Ivory', 'Obsidian', 'Champagne'],
+        rating: 4.9,
+        reviewsCount: 142,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '100% Heavyweight Combed Organic Cotton (240 GSM)',
+        care: 'Machine wash cold inside out. Dry flat in shade.',
+        images: [
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-002',
+        name: 'Premium Cotton Shirt',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Tailored', 'Essentials'],
+        price: 1499,
+        originalPrice: 2199,
+        description: 'Crisp long-staple poplin shirt featuring mother-of-pearl buttons, a clean architectural collar, and tailored seams built for sharp day-to-evening versatility.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['White', 'Champagne', 'Obsidian'],
+        rating: 4.8,
+        reviewsCount: 98,
+        isNew: false,
+        isBestSeller: true,
+        fabric: '100% Long-Staple Supima Cotton Poplin',
+        care: 'Gentle cold wash. Warm steam iron.',
+        images: [
+          'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-003',
+        name: 'Relaxed Fit Denim',
+        category: 'Men',
+        sizeType: 'bottoms',
+        collections: ['Streetwear', 'Denim Studio'],
+        price: 1899,
+        originalPrice: 2699,
+        description: 'Vintage-washed 13.5 oz rigid-look denim with a subtle straight-to-relaxed leg profile. Finished with brushed antique brass hardware and clean tonal stitching.',
+        sizes: ['28', '30', '32', '34', '36'],
+        lowStockSizes: ['28', '36'],
+        colors: ['Indigo', 'Charcoal'],
+        rating: 4.7,
+        reviewsCount: 84,
+        isNew: false,
+        isBestSeller: true,
+        fabric: '100% Cotton 13.5oz Japanese-Inspired Twill Denim',
+        care: 'Wash infrequently in cold water to preserve wash character.',
+        images: [
+          'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-004',
+        name: 'Classic Hoodie',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Streetwear', 'Essentials'],
+        price: 1699,
+        originalPrice: 2399,
+        description: 'Double-lined hood with zero-drawcord minimalist neckline and 380 GSM French terry fleece. Soft brushed interior delivers structured warmth without bulk.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS'],
+        colors: ['Charcoal', 'Sand', 'Obsidian'],
+        rating: 4.9,
+        reviewsCount: 176,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '100% Loopback Cotton Terry (380 GSM)',
+        care: 'Machine wash cold with similar tones.',
+        images: [
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-005',
+        name: 'Minimal Graphic Tee',
+        category: 'Streetwear',
+        sizeType: 'apparel',
+        collections: ['Streetwear', 'New Season'],
+        price: 799,
+        originalPrice: 1199,
+        description: 'Subtle tonal architectural typography printed with water-based velvet-touch ink on a boxy modern tee. Pairs seamlessly under overshirts or tailored jackets.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['Obsidian', 'Ivory'],
+        rating: 4.6,
+        reviewsCount: 64,
+        isNew: true,
+        isBestSeller: false,
+        fabric: '100% Bio-Washed Combed Cotton (220 GSM)',
+        care: 'Wash inside out on gentle cycle.',
+        images: [
+          'https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-006',
+        name: 'Slim Fit Chinos',
+        category: 'Men',
+        sizeType: 'bottoms',
+        collections: ['Tailored', 'Essentials'],
+        price: 1599,
+        originalPrice: 2199,
+        description: 'Sateen-weave cotton stretch chinos tailored for clean ankle taper and all-day mobility. Concealed coin pocket and horn-effect buttons elevate the finish.',
+        sizes: ['28', '30', '32', '34', '36'],
+        lowStockSizes: ['28'],
+        colors: ['Sand', 'Olive', 'Obsidian'],
+        rating: 4.7,
+        reviewsCount: 73,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '97% Cotton, 3% Elastane Peached Twill',
+        care: 'Machine wash cold. Medium iron.',
+        images: [
+          'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-007',
+        name: 'Casual Linen Shirt',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Summer Resort', 'Tailored'],
+        price: 1399,
+        originalPrice: 1999,
+        description: 'Airy European flax-cotton blend shirt pre-washed for immediate softness. Designed with a relaxed resort placket and breathable weave for warm climates.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS', 'XXL'],
+        colors: ['Ivory', 'Sage', 'Champagne'],
+        rating: 4.8,
+        reviewsCount: 112,
+        isNew: true,
+        isBestSeller: false,
+        fabric: '55% European Flax Linen, 45% Organic Cotton',
+        care: 'Gentle machine wash. Hang dry for natural texture.',
+        images: [
+          'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-008',
+        name: 'Premium Polo T-Shirt',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Essentials', 'Tailored'],
+        price: 999,
+        originalPrice: 1499,
+        description: 'Fine micro-piqué knit polo featuring a structured flat-knit collar that resists curling and a clean two-button concealed placket.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['Obsidian', 'White', 'Olive'],
+        rating: 4.7,
+        reviewsCount: 89,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '100% Mercerized Cotton Piqué',
+        care: 'Machine wash cold. Reshape collar while damp.',
+        images: [
+          'https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1626557981101-aae6f84aa6ff?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-009',
+        name: 'Streetwear Cargo Pants',
+        category: 'Streetwear',
+        sizeType: 'bottoms',
+        collections: ['Streetwear', 'New Season'],
+        price: 1899,
+        originalPrice: 2599,
+        description: 'Architectural utility trousers with articulated knee pleats, gusseted bellows pockets, and adjustable toggle hems for customizable silhouette styling.',
+        sizes: ['28', '30', '32', '34', '36'],
+        lowStockSizes: ['36'],
+        colors: ['Olive', 'Obsidian', 'Sand'],
+        rating: 4.8,
+        reviewsCount: 131,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '100% Ripstop Cotton Canvas (280 GSM)',
+        care: 'Cold machine wash. Do not bleach.',
+        images: [
+          'https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-010',
+        name: 'Classic Denim Jacket',
+        category: 'Men',
+        sizeType: 'apparel',
+        collections: ['Denim Studio', 'Streetwear'],
+        price: 2499,
+        originalPrice: 3299,
+        description: 'Modern boxy trucker jacket cut from heavyweight selvedge-inspired denim with matte silver shank buttons and deep internal welt pockets.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS', 'XXL'],
+        colors: ['Indigo', 'Obsidian'],
+        rating: 4.9,
+        reviewsCount: 118,
+        isNew: false,
+        isBestSeller: true,
+        fabric: '100% Cotton 14oz Heavy Denim',
+        care: 'Spot clean or cold gentle wash inside out.',
+        images: [
+          'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-011',
+        name: "Women's Everyday Top",
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Essentials', 'Minimalist'],
+        price: 899,
+        originalPrice: 1299,
+        description: 'Second-skin modal-cotton ribbed top with a refined boat neckline and sculpted cap sleeves. Designed as the foundational layer for effortless sophistication.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['Ivory', 'Obsidian', 'Terracotta'],
+        rating: 4.8,
+        reviewsCount: 154,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '62% Micro-Modal, 33% Supima Cotton, 5% Elastane',
+        care: 'Machine wash cold in mesh bag.',
+        images: [
+          'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1554568218-0f1715e72254?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-012',
+        name: 'Elegant Summer Dress',
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Summer Resort', 'Editorial'],
+        price: 1799,
+        originalPrice: 2499,
+        description: 'Fluid midi-length bias-cut dress featuring delicate adjustable straps, a softly draped cowl neckline, and luminous matte-satin movement.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS', 'XL'],
+        colors: ['Champagne', 'Sage', 'Obsidian'],
+        rating: 4.9,
+        reviewsCount: 168,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '100% EcoVero Viscose Matte Satin',
+        care: 'Hand wash cold or delicate cycle. Steam only.',
+        images: [
+          'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-013',
+        name: "Women's Wide Leg Jeans",
+        category: 'Women',
+        sizeType: 'bottoms',
+        collections: ['Denim Studio', 'Essentials'],
+        price: 1699,
+        originalPrice: 2399,
+        description: 'High-rise tailored waist flowing into an elongating full-length wide leg. Crafted from structured organic cotton denim that holds its crisp architectural line.',
+        sizes: ['28', '30', '32', '34', '36'],
+        lowStockSizes: ['28', '36'],
+        colors: ['Indigo', 'Ivory'],
+        rating: 4.8,
+        reviewsCount: 129,
+        isNew: false,
+        isBestSeller: true,
+        fabric: '100% Organic Cotton Non-Stretch Denim (12.5oz)',
+        care: 'Cold wash inside out. Line dry.',
+        images: [
+          'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1584370848010-d7fe6bc767ec?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-014',
+        name: "Oversized Women's Sweatshirt",
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Streetwear', 'Essentials'],
+        price: 1499,
+        originalPrice: 2099,
+        description: 'Plush loopback fleece pullover with exaggerated dolman sleeves, ribbed mock-neck trim, and a softly cropped hem that balances high-waisted trousers.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['Champagne', 'Sage', 'Charcoal'],
+        rating: 4.7,
+        reviewsCount: 94,
+        isNew: true,
+        isBestSeller: false,
+        fabric: '100% Brushed Organic Cotton Fleece (360 GSM)',
+        care: 'Machine wash cold. Lay flat to dry.',
+        images: [
+          'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1571945153237-4929e783af4a?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-015',
+        name: 'Casual Co-ord Set',
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Editorial', 'Summer Resort'],
+        price: 2199,
+        originalPrice: 2999,
+        description: 'Two-piece tonal ensemble pairing a relaxed notched-collar shirt with elasticated wide-leg palazzo trousers in breathable textured linen-viscose.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS', 'XXL'],
+        colors: ['Sand', 'Ivory', 'Espresso'],
+        rating: 4.9,
+        reviewsCount: 145,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '60% Viscose, 40% European Linen',
+        care: 'Gentle cold wash. Steam to restore drape.',
+        images: [
+          'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-016',
+        name: "Minimalist Women's Shirt",
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Tailored', 'Minimalist'],
+        price: 1299,
+        originalPrice: 1799,
+        description: 'Sculpted boyfriend-fit poplin shirt with elongated French cuffs, concealed front placket, and a curved shirttail hem for effortless tucking.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS'],
+        colors: ['White', 'Champagne'],
+        rating: 4.7,
+        reviewsCount: 82,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '100% Fine Egyptian Cotton Poplin',
+        care: 'Machine wash cold. Warm iron.',
+        images: [
+          'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-017',
+        name: "Women's Denim Jacket",
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Denim Studio', 'Streetwear'],
+        price: 2299,
+        originalPrice: 3099,
+        description: 'Cropped architectural denim jacket featuring clean seam lines, dropped shoulders, and brushed gold-tone hardware tailored to layer over dresses or knits.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XXL'],
+        colors: ['Ivory', 'Indigo'],
+        rating: 4.8,
+        reviewsCount: 91,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '100% Organic Bull Denim (13oz)',
+        care: 'Cold gentle wash inside out.',
+        images: [
+          'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1527010154944-f2241763d806?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-018',
+        name: "Premium Women's Hoodie",
+        category: 'Women',
+        sizeType: 'apparel',
+        collections: ['Streetwear', 'Essentials'],
+        price: 1699,
+        originalPrice: 2299,
+        description: 'Elevated loungewear hoodie crafted from ultra-soft peached organic cotton with tonal embroidered VELNORA monogram at the cuff.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        lowStockSizes: ['XS'],
+        colors: ['Ivory', 'Obsidian', 'Terracotta'],
+        rating: 4.8,
+        reviewsCount: 107,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '100% Peached Organic Cotton Terry (360 GSM)',
+        care: 'Machine wash cold. Dry flat.',
+        images: [
+          'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-019',
+        name: 'Classic Sneakers',
+        category: 'Accessories',
+        sizeType: 'footwear',
+        collections: ['Footwear', 'Essentials'],
+        price: 2499,
+        originalPrice: 3499,
+        description: 'Minimalist low-top court sneakers handcrafted with supple matte vegan-nappa uppers, memory-foam footbeds, and a tonal natural rubber cupsole.',
+        sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
+        lowStockSizes: ['UK 6', 'UK 11'],
+        colors: ['White', 'Ivory', 'Obsidian'],
+        rating: 4.9,
+        reviewsCount: 193,
+        isNew: true,
+        isBestSeller: true,
+        fabric: 'Full-Grain Microfiber Leather & Natural Vulcanized Rubber',
+        care: 'Wipe clean with a soft damp cloth.',
+        images: [
+          'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-020',
+        name: 'Minimalist Leather Wallet',
+        category: 'Accessories',
+        sizeType: 'accessory',
+        collections: ['Leather Goods', 'Essentials'],
+        price: 799,
+        originalPrice: 1199,
+        description: 'Ultra-slim architectural cardholder and bifold crafted from full-grain vegetable-tanned leather with RFID-shielded lining and burnished edges.',
+        sizes: ['One Size'],
+        lowStockSizes: [],
+        colors: ['Obsidian', 'Espresso'],
+        rating: 4.8,
+        reviewsCount: 115,
+        isNew: false,
+        isBestSeller: false,
+        fabric: '100% Vegetable-Tanned Full-Grain Leather',
+        care: 'Condition periodically with neutral leather balm.',
+        images: [
+          'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1559563458-527698bf5295?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-021',
+        name: 'Everyday Crossbody Bag',
+        category: 'Accessories',
+        sizeType: 'accessory',
+        collections: ['Leather Goods', 'Streetwear'],
+        price: 1499,
+        originalPrice: 2099,
+        description: 'Structured compact messenger bag featuring water-repellent matte twill exterior, brushed gold hardware, and an adjustable jacquard webbing strap.',
+        sizes: ['One Size'],
+        lowStockSizes: [],
+        colors: ['Obsidian', 'Sand', 'Olive'],
+        rating: 4.8,
+        reviewsCount: 138,
+        isNew: true,
+        isBestSeller: false,
+        fabric: 'Water-Resistant Recycled Nylon & Pebbled Trim',
+        care: 'Spot clean with mild soap and damp cloth.',
+        images: [
+          'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-022',
+        name: 'Premium Baseball Cap',
+        category: 'Accessories',
+        sizeType: 'accessory',
+        collections: ['Streetwear', 'Essentials'],
+        price: 599,
+        originalPrice: 899,
+        description: 'Six-panel brushed cotton twill cap with a structured low-profile crown, tonal 3D embroidered VELNORA emblem, and antique brass strap closure.',
+        sizes: ['S/M', 'L/XL'],
+        lowStockSizes: ['L/XL'],
+        colors: ['Sand', 'Obsidian', 'Olive'],
+        rating: 4.7,
+        reviewsCount: 162,
+        isNew: false,
+        isBestSeller: true,
+        fabric: '100% Brushed Organic Cotton Chino Twill',
+        care: 'Hand wash cold. Reshape and air dry.',
+        images: [
+          'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-023',
+        name: 'Minimalist Watch',
+        category: 'Accessories',
+        sizeType: 'accessory',
+        collections: ['Timepieces', 'Editorial'],
+        price: 1999,
+        originalPrice: 2899,
+        description: 'Ultra-thin 6.5mm brushed stainless steel case housing a sunray champagne dial, scratch-resistant sapphire-coated crystal, and quick-release Italian leather strap.',
+        sizes: ['40mm', '42mm'],
+        lowStockSizes: ['40mm'],
+        colors: ['Gold', 'Obsidian'],
+        rating: 4.9,
+        reviewsCount: 204,
+        isNew: true,
+        isBestSeller: true,
+        fabric: '316L Surgical Stainless Steel & Top-Grain Leather',
+        care: '3 ATM splash resistant. Wipe with microfiber cloth.',
+        images: [
+          'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80'
+        ]
+      },
+      {
+        id: 'vln-024',
+        name: 'Classic Sunglasses',
+        category: 'Accessories',
+        sizeType: 'accessory',
+        collections: ['Eyewear', 'Summer Resort'],
+        price: 999,
+        originalPrice: 1499,
+        description: 'Hand-polished bio-acetate architectural frames fitted with UV400 polarized lenses and five-barrel stainless steel hinges for balanced comfort.',
+        sizes: ['One Size'],
+        lowStockSizes: [],
+        colors: ['Obsidian', 'Tortoise'],
+        rating: 4.8,
+        reviewsCount: 119,
+        isNew: false,
+        isBestSeller: false,
+        fabric: 'Plant-Based Cellulose Acetate & Polarized TAC Lenses',
+        care: 'Store in protective hard case. Clean with lens cloth.',
+        images: [
+          'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80'
+        ]
+      }
+    ];
+
+    const SIZE_CHART_DATA = {
+      apparel: {
+        title: 'Apparel Size Guide (Tops, Shirts, Outerwear & Dresses)',
+        subtitle: 'Garment measurements in inches & centimeters for a tailored modern drape.',
+        headers: ['Size', 'Chest (in / cm)', 'Shoulder (in / cm)', 'Length (in / cm)'],
+        rows: [
+          ['XS', '36" / 91 cm', '16.5" / 42 cm', '26.5" / 67 cm'],
+          ['S', '38" / 96.5 cm', '17.2" / 43.5 cm', '27.5" / 70 cm'],
+          ['M', '40" / 101.5 cm', '18.0" / 45.5 cm', '28.5" / 72.5 cm'],
+          ['L', '42" / 106.5 cm', '18.8" / 47.5 cm', '29.5" / 75 cm'],
+          ['XL', '44" / 112 cm', '19.5" / 49.5 cm', '30.5" / 77.5 cm'],
+          ['XXL', '46" / 117 cm', '20.2" / 51.5 cm', '31.5" / 80 cm']
+        ]
+      },
+      bottoms: {
+        title: 'Bottoms Size Guide (Denim, Chinos & Cargo Trousers)',
+        subtitle: 'Waist, hip, and inseam specifications in inches & centimeters.',
+        headers: ['Waist Size', 'Waist (in / cm)', 'Hip (in / cm)', 'Inseam (in / cm)'],
+        rows: [
+          ['28', '28.5" / 72.5 cm', '36.5" / 92.5 cm', '31" / 79 cm'],
+          ['30', '30.5" / 77.5 cm', '38.5" / 98 cm', '31.5" / 80 cm'],
+          ['32', '32.5" / 82.5 cm', '40.5" / 103 cm', '32" / 81 cm'],
+          ['34', '34.5" / 87.5 cm', '42.5" / 108 cm', '32" / 81 cm'],
+          ['36', '36.5" / 92.5 cm', '44.5" / 113 cm', '32.5" / 82.5 cm']
+        ]
+      },
+      footwear: {
+        title: 'Footwear Size Guide (UK / EU / Foot Length)',
+        subtitle: 'International sizing conversion for VELNORA court silhouettes.',
+        headers: ['UK Size', 'EU Size', 'US Men / Women', 'Foot Length (cm)'],
+        rows: [
+          ['UK 6', 'EU 40', 'US 7 / 8.5', '25.1 cm'],
+          ['UK 7', 'EU 41', 'US 8 / 9.5', '25.9 cm'],
+          ['UK 8', 'EU 42', 'US 9 / 10.5', '26.7 cm'],
+          ['UK 9', 'EU 43', 'US 10 / 11.5', '27.5 cm'],
+          ['UK 10', 'EU 44', 'US 11 / 12.5', '28.4 cm'],
+          ['UK 11', 'EU 45', 'US 12 / 13.5', '29.2 cm']
+        ]
+      },
+      accessory: {
+        title: 'Accessories & Fit Specifications',
+        subtitle: 'Dimension & fit guide across VELNORA hardware, caps, timepieces & bags.',
+        headers: ['Option', 'Fit / Spec', 'Dimensions / Circumference', 'Notes'],
+        rows: [
+          ['One Size', 'Standard Fit', 'Tailored Universal Cut', 'Wallets, Bags & Eyewear'],
+          ['40mm', 'Slim Case', '40mm Dia • 18mm Strap', 'Minimalist Watch'],
+          ['42mm', 'Classic Case', '42mm Dia • 20mm Strap', 'Minimalist Watch'],
+          ['S/M', 'Adjustable Strap', '55 cm – 58 cm Head', 'Baseball Cap'],
+          ['L/XL', 'Adjustable Strap', '58 cm – 61 cm Head', 'Baseball Cap']
+        ]
+      }
+    };
+
+    // ========================================================================
+    // 3. UTILITIES & SAFE STORAGE
+    // ========================================================================
+    const formatPrice = (amount) => {
+      const num = Number(amount) || 0;
+      return `₹${num.toLocaleString('en-IN')}`;
+    };
+
+    const calculateDiscount = (price, originalPrice) => {
+      if (!originalPrice || originalPrice <= price) return 0;
+      return Math.round(((originalPrice - price) / originalPrice) * 100);
+    };
+
+    const STORAGE_KEYS = {
+      CART: 'velnora_html_cart_v1',
+      LAST_ORDER: 'velnora_html_last_order_v1'
+    };
+
+    const readStorage = (key, fallback) => {
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    };
+
+    const writeStorage = (key, value) => {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Safe fallback in sandboxed environments
+      }
+    };
+
+    // ========================================================================
+    // 4. SAFE IN-MEMORY + HASH ROUTER
+    // ========================================================================
+    const RouterContext = createContext(null);
+
+    const parseHashLocation = () => {
+      const rawHash = window.location.hash.replace(/^#/, '') || '/';
+      const [pathnamePart, searchPart] = rawHash.split('?');
+      const pathname = pathnamePart.startsWith('/') ? pathnamePart : `/${pathnamePart}`;
+      const search = searchPart ? `?${searchPart}` : '';
+      return { pathname, search };
+    };
+
+    const SafeRouter = ({ children }) => {
+      const [location, setLocation] = useState(parseHashLocation);
+
+      useEffect(() => {
+        const handleHashChange = () => {
+          setLocation(parseHashLocation());
+        };
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+      }, []);
+
+      const navigate = (to) => {
+        const normalized = to.startsWith('/') ? to : `/${to}`;
+        const [pathnamePart, searchPart] = normalized.split('?');
+        const nextLoc = {
+          pathname: pathnamePart || '/',
+          search: searchPart ? `?${searchPart}` : ''
+        };
+        setLocation(nextLoc);
+        try {
+          if (window.location.hash !== `#${normalized}`) {
+            window.location.hash = normalized;
+          }
+        } catch {
+          // Safe fallback
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      return (
+        <RouterContext.Provider value={{ location, navigate }}>
+          {children}
+        </RouterContext.Provider>
+      );
+    };
+
+    const useSafeNavigate = () => useContext(RouterContext).navigate;
+    const useSafeLocation = () => useContext(RouterContext).location;
+
+    const SafeLink = ({ to, children, className = '', onClick, ...rest }) => {
+      const navigate = useSafeNavigate();
+      const handleClick = (e) => {
+        if (onClick) onClick(e);
+        if (e.defaultPrevented) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigate(to);
+      };
+
+      return (
+        <a href={`#${to}`} onClick={handleClick} className={className} {...rest}>
+          {children}
+        </a>
+      );
+    };
+
+    // ========================================================================
+    // 5. CART CONTEXT
+    // ========================================================================
+    const CartContext = createContext(null);
+
+    const CartProvider = ({ children }) => {
+      const [cartItems, setCartItems] = useState(() => readStorage(STORAGE_KEYS.CART, []));
+      const [lastOrder, setLastOrder] = useState(() => readStorage(STORAGE_KEYS.LAST_ORDER, null));
+      const [toast, setToast] = useState(null);
+
+      useEffect(() => {
+        writeStorage(STORAGE_KEYS.CART, cartItems);
+      }, [cartItems]);
+
+      useEffect(() => {
+        writeStorage(STORAGE_KEYS.LAST_ORDER, lastOrder);
+      }, [lastOrder]);
+
+      const showToast = (message, type = 'success') => {
+        setToast({ id: Date.now(), message, type });
+      };
+
+      useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(null), 2800);
+        return () => clearTimeout(timer);
+      }, [toast]);
+
+      const addToCart = (product, size, color, quantity = 1) => {
+        const safeQty = Math.max(1, Number(quantity) || 1);
+        const chosenSize = size || product.sizes[0] || 'M';
+        const chosenColor = color || product.colors[0] || 'Ivory';
+        const itemKey = `${product.id}__${chosenSize}__${chosenColor}`;
+
+        setCartItems((prev) => {
+          const idx = prev.findIndex((item) => item.key === itemKey);
+          if (idx > -1) {
+            const updated = [...prev];
+            updated[idx] = {
+              ...updated[idx],
+              quantity: updated[idx].quantity + safeQty
+            };
+            return updated;
+          }
+          return [
+            ...prev,
+            {
+              key: itemKey,
+              productId: product.id,
+              name: product.name,
+              category: product.category,
+              price: product.price,
+              originalPrice: product.originalPrice,
+              size: chosenSize,
+              color: chosenColor,
+              quantity: safeQty,
+              image: product.images[0]
+            }
+          ];
+        });
+
+        showToast(`Added "${product.name}" (${chosenSize}) to bag.`);
+      };
+
+      const updateQuantity = (itemKey, newQty) => {
+        if (newQty < 1) return;
+        setCartItems((prev) =>
+          prev.map((item) => (item.key === itemKey ? { ...item, quantity: newQty } : item))
+        );
+      };
+
+      const removeFromCart = (itemKey) => {
+        setCartItems((prev) => prev.filter((item) => item.key !== itemKey));
+        showToast('Removed item from shopping bag.', 'info');
+      };
+
+      const clearCart = () => setCartItems([]);
+
+      const totalItems = useMemo(
+        () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+        [cartItems]
+      );
+
+      const subtotal = useMemo(
+        () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        [cartItems]
+      );
+
+      const shippingFee = 0;
+      const totalAmount = subtotal + shippingFee;
+
+      return (
+        <CartContext.Provider
+          value={{
+            cartItems,
+            addToCart,
+            updateQuantity,
+            removeFromCart,
+            clearCart,
+            totalItems,
+            subtotal,
+            shippingFee,
+            totalAmount,
+            lastOrder,
+            setLastOrder,
+            toast,
+            showToast
+          }}
+        >
+          {children}
+        </CartContext.Provider>
+      );
+    };
+
+    const useCart = () => useContext(CartContext);
+
+    // ========================================================================
+    // 6. SHARED COMPONENTS
+    // ========================================================================
+    const VelnoraLogo = ({ light = false, size = 'md' }) => {
+      const textSize =
+        size === 'lg'
+          ? 'text-3xl sm:text-4xl tracking-[0.34em]'
+          : size === 'sm'
+          ? 'text-lg tracking-[0.28em]'
+          : 'text-xl sm:text-2xl tracking-[0.3em]';
+
+      return (
+        <div className="inline-flex flex-col select-none">
+          <span
+            className={`font-serif font-semibold uppercase leading-none ${textSize} ${
+              light ? 'text-[#F7F5F0]' : 'text-[#111111]'
+            }`}
+          >
+            VELNORA
+          </span>
+          <span
+            className={`mt-1 text-[9px] uppercase tracking-[0.28em] font-medium ${
+              light ? 'text-[#E8DFD0]/75' : 'text-[#B79B72]'
+            }`}
+          >
+            Wear Your Identity.
+          </span>
+        </div>
+      );
+    };
+
+    const ToastNotification = () => {
+      const { toast } = useCart();
+      return (
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key={toast.id}
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.96 }}
+              className="fixed bottom-24 right-4 sm:right-6 z-50 max-w-sm rounded-2xl bg-[#111111]/95 backdrop-blur-xl text-[#F7F5F0] px-4 py-3.5 shadow-2xl border border-white/15 flex items-center gap-3"
+              role="status"
+              aria-live="polite"
+            >
+              <Icon name="checkCircle" className="w-4 h-4 text-[#B79B72] shrink-0" />
+              <p className="text-xs sm:text-sm font-medium leading-snug">{toast.message}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      );
+    };
+
+    const TeamShareBar = () => {
+      const { showToast } = useCart();
+      const [copied, setCopied] = useState(false);
+      const [dismissed, setDismissed] = useState(false);
+
+      if (dismissed) return null;
+
+      const copyCurrentUrl = () => {
+        const shareUrl = window.location.href;
+        let didCopy = false;
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = shareUrl;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          didCopy = document.execCommand('copy');
+          document.body.removeChild(textarea);
+        } catch {
+          didCopy = false;
+        }
+
+        if (didCopy) {
+          setCopied(true);
+          showToast('Preview link copied. Paste and share with your team.');
+          setTimeout(() => setCopied(false), 2200);
+        } else {
+          showToast(`Copy link manually: ${shareUrl}`, 'info');
+        }
+      };
+
+      return (
+        <div className="bg-[#E8DFD0]/90 border-b border-[#171717]/10 px-4 sm:px-6 lg:px-8 py-2">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[#111111]">
+            <div className="flex items-center gap-2 min-w-0">
+              <Icon name="share" className="w-3.5 h-3.5 text-[#B79B72] shrink-0" />
+              <span className="truncate font-medium">
+                Team Preview Link: <span className="text-[#171717]/70">{window.location.href}</span>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={copyCurrentUrl}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111] hover:bg-[#292929] text-[#F7F5F0] text-[11px] font-semibold tracking-wide transition-colors"
+              >
+                <Icon name={copied ? 'check' : 'copy'} className="w-3 h-3 text-[#B79B72]" />
+                <span>{copied ? 'Copied' : 'Copy Link'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDismissed(true)}
+                aria-label="Dismiss team share bar"
+                className="p-1 rounded-full text-[#171717]/60 hover:text-[#111111] hover:bg-black/5 transition-colors"
+              >
+                <Icon name="x" className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const WhatsAppButton = ({ floating = true, label = 'GET YOUR WEBSITE', className = '' }) => {
+      const href = SITE_CONFIG.getWhatsAppUrl();
+
+      if (floating) {
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp for E-Commerce Website Development"
+            className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#111111] hover:bg-[#1f1f1f] text-[#F7F5F0] px-4 py-3 sm:px-5 sm:py-3.5 shadow-2xl border border-[#B79B72]/50 transition-all hover:scale-105"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
+              <Icon name="whatsapp" className="w-4 h-4" />
+            </span>
+            <span className="text-xs font-semibold tracking-wider uppercase hidden sm:inline">
+              WhatsApp Inquiry
+            </span>
+          </a>
+        );
+      }
+
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex items-center justify-center gap-3 rounded-full bg-[#B79B72] hover:bg-[#c5aa82] text-[#111111] font-semibold tracking-[0.14em] uppercase text-xs sm:text-sm px-7 py-4 shadow-lg transition-all ${className}`}
+        >
+          <Icon name="whatsapp" className="w-4 h-4 shrink-0" />
+          <span>{label}</span>
+          <Icon name="arrowRight" className="w-4 h-4 shrink-0" />
+        </a>
+      );
+    };
+
+    const Navbar = () => {
+      const { totalItems } = useCart();
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [scrolled, setScrolled] = useState(false);
+      const navigate = useSafeNavigate();
+      const location = useSafeLocation();
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 18);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      useEffect(() => {
+        setMobileMenuOpen(false);
+        setSearchOpen(false);
+      }, [location.pathname, location.search]);
+
+      const navItems = [
+        { label: 'Home', to: '/' },
+        { label: 'Shop', to: '/shop' },
+        { label: 'Men', to: '/men' },
+        { label: 'Women', to: '/women' },
+        { label: 'New Arrivals', to: '/new-arrivals' },
+        { label: 'Collections', to: '/collections' }
+      ];
+
+      const handleNavClick = (e, targetTo) => {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        setSearchOpen(false);
+        navigate(targetTo);
+      };
+
+      const handleSearchSubmit = (e) => {
+        e.preventDefault();
+        const trimmed = searchQuery.trim();
+        navigate(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : '/shop');
+        setSearchOpen(false);
+      };
+
+      return (
+        <>
+          <header
+            className={`sticky top-0 z-40 transition-all duration-300 ${
+              scrolled
+                ? 'bg-[#F7F5F0]/88 backdrop-blur-xl shadow-sm border-b border-[#171717]/10'
+                : 'bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#171717]/8'
+            }`}
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="h-16 sm:h-20 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(true)}
+                    aria-label="Open navigation menu"
+                    className="lg:hidden p-2.5 -ml-2 rounded-xl text-[#111111] hover:bg-[#E8DFD0]/60 transition-colors"
+                  >
+                    <Icon name="menu" className="w-5 h-5" />
+                  </button>
+                  <a href="#/" onClick={(e) => handleNavClick(e, '/')} aria-label="VELNORA Home">
+                    <VelnoraLogo size="md" />
+                  </a>
+                </div>
+
+                <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7 xl:gap-9">
+                  {navItems.map((item) => {
+                    const isActive = location.pathname === item.to;
+                    return (
+                      <button
+                        key={item.to}
+                        type="button"
+                        onClick={(e) => handleNavClick(e, item.to)}
+                        className={`relative py-1 text-xs uppercase tracking-[0.18em] font-medium transition-colors cursor-pointer ${
+                          isActive ? 'text-[#111111]' : 'text-[#171717]/70 hover:text-[#111111]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {isActive && (
+                          <span className="block h-[1.5px] bg-[#B79B72] mt-1" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <div className="flex items-center gap-1.5 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen((prev) => !prev)}
+                    aria-label="Search products"
+                    className="p-2.5 rounded-full text-[#111111] hover:bg-[#E8DFD0]/70 transition-colors flex items-center gap-2"
+                  >
+                    <Icon name="search" className="w-5 h-5" />
+                    <span className="hidden xl:inline text-xs uppercase tracking-[0.14em] text-[#171717]/75">
+                      Search
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleNavClick(e, '/cart')}
+                    aria-label={`Shopping bag with ${totalItems} items`}
+                    className="relative p-2.5 rounded-full text-[#111111] hover:bg-[#E8DFD0]/70 transition-colors flex items-center gap-2"
+                  >
+                    <Icon name="bag" className="w-5 h-5" />
+                    <span className="hidden sm:inline text-xs uppercase tracking-[0.14em] font-medium">
+                      Bag
+                    </span>
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#111111] text-[#F7F5F0] text-[11px] font-semibold flex items-center justify-center">
+                      {totalItems}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {searchOpen && (
+              <div className="border-t border-[#171717]/10 bg-[#F7F5F0]/95 backdrop-blur-xl">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3"
+                >
+                  <Icon name="search" className="w-4 h-4 text-[#171717]/60 shrink-0" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by garment or category (e.g., Hoodie, Denim, Dress, Watch)..."
+                    autoFocus
+                    className="flex-1 bg-transparent text-sm text-[#111111] placeholder-[#171717]/45 focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="text-xs text-[#171717]/60 hover:text-[#111111] px-2 py-1"
+                    >
+                      Clear
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.15em] font-medium hover:bg-[#2a2a2a] transition-colors"
+                  >
+                    Search
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen(false)}
+                    aria-label="Close search"
+                    className="p-2 text-[#171717]/70 hover:text-[#111111]"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </form>
+              </div>
+            )}
+          </header>
+
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex">
+              <div
+                onClick={() => setMobileMenuOpen(false)}
+                className="fixed inset-0 bg-[#111111]/60 backdrop-blur-sm"
+              />
+              <aside className="relative w-[82vw] max-w-xs h-full bg-[#F7F5F0] text-[#111111] p-6 flex flex-col justify-between shadow-2xl overflow-y-auto z-10">
+                <div>
+                  <div className="flex items-center justify-between pb-6 border-b border-[#171717]/10">
+                    <VelnoraLogo size="sm" />
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-label="Close menu"
+                      className="p-2 rounded-xl hover:bg-[#E8DFD0]/70"
+                    >
+                      <Icon name="x" className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <nav className="mt-6 flex flex-col space-y-1">
+                    {navItems.map((item) => {
+                      const isActive = location.pathname === item.to;
+                      return (
+                        <button
+                          key={item.to}
+                          type="button"
+                          onClick={(e) => handleNavClick(e, item.to)}
+                          className={`w-full flex items-center justify-between px-3.5 py-3.5 rounded-xl text-sm uppercase tracking-[0.16em] font-medium transition-colors text-left ${
+                            isActive ? 'bg-[#111111] text-white' : 'text-[#171717] hover:bg-[#E8DFD0]/70'
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          <Icon name="chevronRight" className="w-4 h-4 opacity-60" />
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="pt-6 border-t border-[#171717]/10 space-y-3">
+                  <button
+                    type="button"
+                    onClick={(e) => handleNavClick(e, '/cart')}
+                    className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-[#E8DFD0] text-[#111111] text-xs uppercase tracking-[0.16em] font-semibold"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icon name="bag" className="w-4 h-4" />
+                      Shopping Bag
+                    </span>
+                    <span>{totalItems} Items</span>
+                  </button>
+                  <p className="text-[11px] text-[#171717]/60 text-center">
+                    {SITE_CONFIG.tagline} • Demo Store
+                  </p>
+                </div>
+              </aside>
+            </div>
+          )}
+        </>
+      );
+    };
+
+    const ProductCard = ({ product }) => {
+      const { addToCart } = useCart();
+      const navigate = useSafeNavigate();
+      const discount = calculateDiscount(product.price, product.originalPrice);
+
+      const [pickedSize, setPickedSize] = useState(
+        product.sizes.length === 1 ? product.sizes[0] : ''
+      );
+
+      const openProductDetails = () => navigate(`/product/${product.id}`);
+
+      const handleSizePillClick = (e, size) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setPickedSize(size);
+      };
+
+      const handleQuickAdd = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const targetSize =
+          pickedSize ||
+          (product.sizes.includes('M')
+            ? 'M'
+            : product.sizes.includes('32')
+            ? '32'
+            : product.sizes.includes('UK 8')
+            ? 'UK 8'
+            : product.sizes[0]);
+
+        if (!pickedSize && product.sizes.length > 1) {
+          setPickedSize(targetSize);
+        }
+        addToCart(product, targetSize, product.colors[0], 1);
+      };
+
+      return (
+        <article
+          onClick={openProductDetails}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openProductDetails();
+            }
+          }}
+          aria-label={`View details for ${product.name}`}
+          className="cursor-pointer group relative bg-white/85 backdrop-blur-md rounded-2xl border border-[#171717]/8 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col overflow-hidden"
+        >
+          <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#E8DFD0]/40">
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              loading="lazy"
+              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+            />
+
+            <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pointer-events-none">
+              {product.isNew && (
+                <span className="px-2.5 py-1 rounded-full bg-[#111111]/90 text-white text-[10px] uppercase tracking-[0.16em] font-semibold">
+                  New
+                </span>
+              )}
+              {product.isBestSeller && (
+                <span className="px-2.5 py-1 rounded-full bg-[#B79B72]/95 text-white text-[10px] uppercase tracking-[0.14em] font-semibold">
+                  Bestseller
+                </span>
+              )}
+              {discount > 0 && (
+                <span className="px-2.5 py-1 rounded-full bg-white/90 text-[#111111] text-[10px] font-semibold">
+                  -{discount}%
+                </span>
+              )}
+            </div>
+
+            <div className="absolute inset-x-3 bottom-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hidden sm:block">
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#111111]/95 hover:bg-[#B79B72] text-white hover:text-[#111111] text-xs uppercase tracking-[0.16em] font-semibold shadow-lg transition-colors flex items-center justify-center gap-2"
+              >
+                <Icon name="plus" className="w-3.5 h-3.5" />
+                Quick Add {pickedSize ? `(${pickedSize})` : ''}
+              </button>
+            </div>
+          </div>
+
+          <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between gap-2 text-[11px] text-[#171717]/55 uppercase tracking-[0.14em]">
+                <span>{product.category}</span>
+                <span className="inline-flex items-center gap-1 text-[#171717]/80 font-medium">
+                  <Icon name="star" className="w-3 h-3 text-[#B79B72]" />
+                  {product.rating}
+                </span>
+              </div>
+
+              <h3 className="mt-1 font-serif text-base sm:text-lg font-medium text-[#111111] group-hover:text-[#B79B72] transition-colors line-clamp-1">
+                {product.name}
+              </h3>
+
+              <div className="mt-2 flex items-center gap-1.5">
+                {product.colors.map((color) => (
+                  <span
+                    key={color}
+                    title={color}
+                    style={{ backgroundColor: COLOR_HEX_MAP[color] || '#CCCCCC' }}
+                    className="w-3 h-3 rounded-full border border-[#171717]/25 shrink-0"
+                  />
+                ))}
+                <span className="text-[11px] text-[#171717]/55 ml-1 truncate">
+                  {product.colors.join(', ')}
+                </span>
+              </div>
+
+              <div onClick={(e) => e.stopPropagation()} className="mt-3 pt-2.5 border-t border-[#171717]/6">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[#171717]/55 font-medium">
+                    {pickedSize ? `Size: ${pickedSize}` : 'Select Size'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {product.sizes.map((sz) => {
+                    const isSelected = pickedSize === sz;
+                    return (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={(e) => handleSizePillClick(e, sz)}
+                        aria-label={`Select size ${sz} for ${product.name}`}
+                        className={`px-2 py-1 rounded-md text-[10px] font-semibold tracking-wide transition-all ${
+                          isSelected
+                            ? 'bg-[#171717] text-[#F7F5F0]'
+                            : 'bg-[#F7F5F0] text-[#171717]/80 border border-[#171717]/12 hover:border-[#171717]'
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 pt-2.5 border-t border-[#171717]/8 flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span className="text-sm sm:text-base font-semibold text-[#111111]">
+                  {formatPrice(product.price)}
+                </span>
+                {product.originalPrice && (
+                  <span className="text-xs text-[#171717]/45 line-through">
+                    {formatPrice(product.originalPrice)}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleQuickAdd}
+                aria-label={`Quick add ${product.name}`}
+                className="sm:hidden px-2.5 py-1.5 rounded-lg bg-[#111111] text-[#F7F5F0] text-[10px] uppercase tracking-wider font-semibold inline-flex items-center gap-1"
+              >
+                <Icon name="plus" className="w-3.5 h-3.5" />
+                Add
+              </button>
+            </div>
+          </div>
+        </article>
+      );
+    };
+
+    const PromotionalSection = () => {
+      const features = [
+        {
+          title: 'Custom E-Commerce Websites',
+          description: 'Tailor-made online stores architected specifically for fashion labels, boutiques, and apparel brands.',
+          icon: 'globe'
+        },
+        {
+          title: 'Premium UI/UX Design',
+          description: 'Editorial spatial layouts, refined typography, and intuitive shopping journeys that elevate brand perception.',
+          icon: 'sparkles'
+        },
+        {
+          title: 'Mobile Responsive Websites',
+          description: 'Seamless, touch-first storefronts engineered to convert smoothly across smartphones, tablets, and desktops.',
+          icon: 'smartphone'
+        },
+        {
+          title: 'Online Shopping Experience',
+          description: 'Effortless size & color selection, dynamic cart management, filtering, and streamlined checkout flows.',
+          icon: 'bag'
+        },
+        {
+          title: 'Professional Product Showcase',
+          description: 'High-impact lookbook grids, multi-angle galleries, and clear pricing presentation built to drive sales.',
+          icon: 'layers'
+        },
+        {
+          title: 'Custom Business Solutions',
+          description: 'Scalable storefront architecture tailored to your catalog size, promotional campaigns, and brand growth.',
+          icon: 'shield'
+        }
+      ];
+
+      return (
+        <section
+          aria-labelledby="promo-heading"
+          className="relative py-20 sm:py-28 px-4 sm:px-6 lg:px-8 bg-[#111111] text-[#F7F5F0] overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#B79B72]/12 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 -left-24 w-96 h-96 rounded-full bg-[#E8DFD0]/10 blur-3xl" />
+
+          <div className="relative max-w-7xl mx-auto">
+            <div className="max-w-3xl mx-auto text-center">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/8 border border-[#B79B72]/35 text-[#E8DFD0] text-[11px] uppercase tracking-[0.22em] mb-5">
+                <Icon name="sparkles" className="w-3.5 h-3.5 text-[#B79B72]" />
+                E-Commerce Development Showcase
+              </span>
+
+              <h2
+                id="promo-heading"
+                className="font-serif text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold tracking-tight text-white leading-[1.12]"
+              >
+                YOUR BRAND DESERVES MORE THAN JUST A STORE.
+              </h2>
+              <p className="mt-3 font-serif italic text-xl sm:text-2xl lg:text-3xl text-[#B79B72]">
+                IT DESERVES AN ONLINE PRESENCE.
+              </p>
+
+              <p className="mt-6 text-sm sm:text-base text-[#E8DFD0]/80 leading-relaxed max-w-2xl mx-auto">
+                Turn your clothing business into a modern online shopping experience. Showcase your collection, reach more customers and grow your brand with a professional e-commerce website designed just for you.
+              </p>
+            </div>
+
+            <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {features.map((feat) => (
+                <div
+                  key={feat.title}
+                  className="group rounded-2xl bg-white/[0.05] hover:bg-white/[0.09] backdrop-blur-xl border border-white/12 hover:border-[#B79B72]/50 p-6 sm:p-7 transition-all duration-300"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#B79B72]/15 border border-[#B79B72]/30 text-[#B79B72] flex items-center justify-center mb-5">
+                    <Icon name={feat.icon} className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-xl font-medium text-white">{feat.title}</h3>
+                  <p className="mt-2.5 text-sm text-[#E8DFD0]/70 leading-relaxed">{feat.description}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-14 rounded-3xl bg-gradient-to-br from-white/[0.08] to-white/[0.03] backdrop-blur-2xl border border-[#B79B72]/35 p-7 sm:p-10 lg:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 text-center lg:text-left">
+              <div className="max-w-xl">
+                <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-white">
+                  READY TO TAKE YOUR BUSINESS ONLINE?
+                </h3>
+                <p className="mt-3 text-sm sm:text-base text-[#E8DFD0]/80">
+                  Let&apos;s build a digital experience that makes your brand stand out.
+                </p>
+              </div>
+
+              <div className="shrink-0 w-full sm:w-auto flex flex-col items-center lg:items-end">
+                <WhatsAppButton floating={false} label="GET YOUR WEBSITE" className="w-full sm:w-auto" />
+                <span className="mt-2.5 text-[11px] text-[#E8DFD0]/55 tracking-wide">
+                  Direct WhatsApp consultation • Pricing &amp; timeline details
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    };
+
+    const Footer = () => {
+      const { showToast } = useCart();
+      const [email, setEmail] = useState('');
+      const [subscribedMessage, setSubscribedMessage] = useState('');
+      const [policyModal, setPolicyModal] = useState(null);
+
+      const handleNewsletterSubmit = (e) => {
+        e.preventDefault();
+        const trimmed = email.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(trimmed)) {
+          setSubscribedMessage('Please enter a valid email address.');
+          return;
+        }
+        setSubscribedMessage(
+          `Demo subscription confirmed for ${trimmed}. No real newsletter data was stored.`
+        );
+        setEmail('');
+        showToast('Subscribed to VELNORA demo updates.');
+      };
+
+      const policies = {
+        shipping: {
+          title: 'Shipping Information (Demo)',
+          body: 'This is a demonstration e-commerce storefront. In a live store deployment, orders are dispatched within 24–48 business hours with real-time tracking and express courier support.'
+        },
+        returns: {
+          title: 'Returns Policy (Demo)',
+          body: 'This is a demonstration e-commerce storefront. No actual physical shipments or returns occur on this demo site. A live store can configure 7-to-14-day exchange and return workflows.'
+        },
+        privacy: {
+          title: 'Privacy Policy (Demo)',
+          body: 'VELNORA Demo stores cart items and demo order summaries locally in your browser via LocalStorage. No real payment credentials or sensitive personal records are transmitted to a backend server.'
+        },
+        terms: {
+          title: 'Terms and Conditions (Demo)',
+          body: 'All products, prices, discounts, simulated payment states, and order confirmations shown on VELNORA exist strictly to demonstrate modern fashion e-commerce design and frontend functionality.'
+        }
+      };
+
+      return (
+        <>
+          <footer className="bg-[#171717] text-[#E8DFD0] border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+                <div className="lg:col-span-4 space-y-4">
+                  <VelnoraLogo light size="md" />
+                  <p className="text-sm text-[#E8DFD0]/75 leading-relaxed max-w-sm">
+                    {SITE_CONFIG.description}
+                  </p>
+                  <div className="pt-2 flex items-center gap-3">
+                    <a
+                      href={SITE_CONFIG.socialLinks.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="VELNORA on Instagram"
+                      className="w-10 h-10 rounded-full bg-white/8 hover:bg-[#B79B72] text-white hover:text-[#111111] flex items-center justify-center transition-colors"
+                    >
+                      <Icon name="instagram" className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={SITE_CONFIG.socialLinks.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="VELNORA on Facebook"
+                      className="w-10 h-10 rounded-full bg-white/8 hover:bg-[#B79B72] text-white hover:text-[#111111] flex items-center justify-center transition-colors"
+                    >
+                      <Icon name="facebook" className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={SITE_CONFIG.socialLinks.pinterest}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="VELNORA on Pinterest"
+                      className="w-10 h-10 rounded-full bg-white/8 hover:bg-[#B79B72] text-white hover:text-[#111111] flex items-center justify-center transition-colors text-xs font-serif font-bold"
+                    >
+                      P
+                    </a>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-2">
+                  <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                    Quick Links
+                  </h4>
+                  <ul className="space-y-2.5 text-sm text-[#E8DFD0]/75">
+                    <li><SafeLink to="/" className="hover:text-[#B79B72] transition-colors">Home</SafeLink></li>
+                    <li><SafeLink to="/shop" className="hover:text-[#B79B72] transition-colors">Shop</SafeLink></li>
+                    <li><SafeLink to="/new-arrivals" className="hover:text-[#B79B72] transition-colors">New Arrivals</SafeLink></li>
+                    <li><SafeLink to="/collections" className="hover:text-[#B79B72] transition-colors">Collections</SafeLink></li>
+                    <li><SafeLink to="/#brand-story" className="hover:text-[#B79B72] transition-colors">About Us</SafeLink></li>
+                    <li>
+                      <a
+                        href={SITE_CONFIG.getWhatsAppUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-[#B79B72] transition-colors"
+                      >
+                        Contact
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="lg:col-span-2">
+                  <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                    Customer Support
+                  </h4>
+                  <ul className="space-y-2.5 text-sm text-[#E8DFD0]/75">
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setPolicyModal(policies.shipping)}
+                        className="hover:text-[#B79B72] transition-colors text-left"
+                      >
+                        Shipping Information (Demo)
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setPolicyModal(policies.returns)}
+                        className="hover:text-[#B79B72] transition-colors text-left"
+                      >
+                        Returns Policy (Demo)
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setPolicyModal(policies.privacy)}
+                        className="hover:text-[#B79B72] transition-colors text-left"
+                      >
+                        Privacy Policy
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setPolicyModal(policies.terms)}
+                        className="hover:text-[#B79B72] transition-colors text-left"
+                      >
+                        Terms and Conditions
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="lg:col-span-4">
+                  <h4 className="text-xs uppercase tracking-[0.2em] text-white font-semibold mb-4">
+                    Newsletter
+                  </h4>
+                  <p className="text-sm text-[#E8DFD0]/75 mb-4">
+                    Receive updates on capsule drops, editorial releases, and seasonal editions.
+                  </p>
+                  <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      aria-label="Newsletter email address"
+                      className="flex-1 rounded-xl bg-[#111111] border border-white/15 px-4 py-3 text-sm text-[#F7F5F0] placeholder-[#E8DFD0]/45 focus:outline-none focus:border-[#B79B72]"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-[#B79B72] hover:bg-[#c6ab83] text-[#111111] font-semibold text-xs uppercase tracking-[0.16em] px-5 py-3 transition-colors shrink-0"
+                    >
+                      Subscribe
+                    </button>
+                  </form>
+                  {subscribedMessage && (
+                    <p className="mt-2.5 text-xs text-[#E8DFD0] bg-white/8 border border-[#B79B72]/30 rounded-lg px-3 py-2">
+                      {subscribedMessage}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#E8DFD0]/65">
+                <p>© 2026 VELNORA. All Rights Reserved.</p>
+              </div>
+            </div>
+          </footer>
+
+          {policyModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                onClick={() => setPolicyModal(null)}
+                className="fixed inset-0 bg-[#111111]/70 backdrop-blur-sm"
+              />
+              <div className="relative w-full max-w-lg rounded-3xl bg-[#F7F5F0] text-[#111111] p-7 shadow-2xl border border-[#171717]/10 z-10">
+                <div className="flex items-center justify-between pb-3 border-b border-[#171717]/10">
+                  <h3 className="font-serif text-xl font-semibold">{policyModal.title}</h3>
+                  <button
+                    type="button"
+                    onClick={() => setPolicyModal(null)}
+                    aria-label="Close policy modal"
+                    className="p-2 rounded-full hover:bg-[#E8DFD0]"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="mt-4 text-sm text-[#171717]/80 leading-relaxed">{policyModal.body}</p>
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal(null)}
+                  className="mt-6 px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.16em] font-semibold"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    };
+
+    // ========================================================================
+    // 7. PAGES
+    // ========================================================================
+    const HomePage = () => {
+      const [storyModalOpen, setStoryModalOpen] = useState(false);
+      const navigate = useSafeNavigate();
+
+      const newArrivals = useMemo(() => PRODUCTS_DATA.filter((p) => p.isNew).slice(0, 8), []);
+      const bestSellers = useMemo(() => PRODUCTS_DATA.filter((p) => p.isBestSeller).slice(0, 8), []);
+
+      return (
+        <div className="bg-[#F7F5F0] text-[#111111]">
+          <section className="relative min-h-[82vh] lg:min-h-[88vh] flex items-center overflow-hidden bg-[#111111]">
+            <img
+              src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1800&q=85"
+              alt="VELNORA Editorial Fashion Campaign"
+              className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02] opacity-65"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/60 to-transparent" />
+
+            <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 text-white">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#E8DFD0] text-[11px] uppercase tracking-[0.22em] mb-6">
+                  Autumn / Winter Spatial Edit
+                </span>
+
+                <h1 className="font-serif text-4xl sm:text-6xl xl:text-[4.25rem] font-semibold tracking-tight leading-[1.05]">
+                  STYLE THAT SPEAKS. PRESENCE THAT LASTS.
+                </h1>
+
+                <p className="mt-5 text-base sm:text-lg text-[#E8DFD0]/85 max-w-xl leading-relaxed font-light">
+                  Discover modern essentials and timeless pieces crafted for your individuality.
+                </p>
+
+                <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                  <SafeLink
+                    to="/collections"
+                    className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#B79B72] hover:bg-[#c7ac83] text-[#111111] text-xs sm:text-sm uppercase tracking-[0.18em] font-semibold transition-all shadow-lg"
+                  >
+                    Explore Collection
+                    <Icon name="arrowRight" className="w-4 h-4" />
+                  </SafeLink>
+
+                  <SafeLink
+                    to="/shop"
+                    className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs sm:text-sm uppercase tracking-[0.18em] font-medium transition-all"
+                  >
+                    Shop Now
+                  </SafeLink>
+                </div>
+              </div>
+
+              <div className="hidden lg:flex lg:col-span-5 justify-end">
+                <div className="w-80 rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-5 shadow-2xl">
+                  <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#171717]">
+                    <img
+                      src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"
+                      alt="Featured VELNORA Silhouette"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-white">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-[0.2em] text-[#B79B72]">
+                        Featured Look 01
+                      </span>
+                      <h3 className="font-serif text-lg">Casual Co-ord Set</h3>
+                    </div>
+                    <SafeLink
+                      to="/product/vln-015"
+                      className="px-4 py-2 rounded-full bg-white text-[#111111] text-xs font-semibold hover:bg-[#E8DFD0] transition-colors"
+                    >
+                      {formatPrice(2199)}
+                    </SafeLink>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+              <div>
+                <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                  Curated Departments
+                </span>
+                <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+                  Shop by Category
+                </h2>
+              </div>
+              <SafeLink
+                to="/shop"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] hover:text-[#B79B72] transition-colors"
+              >
+                View All 24 Pieces
+                <Icon name="arrowRight" className="w-4 h-4" />
+              </SafeLink>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              {CATEGORIES_DATA.map((cat) => {
+                const categoryTarget = `/shop?category=${encodeURIComponent(cat.slug)}`;
+                const handleCategoryNavigate = (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  navigate(categoryTarget);
+                };
+
+                return (
+                  <div
+                    key={cat.id}
+                    onClick={handleCategoryNavigate}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') handleCategoryNavigate(e);
+                    }}
+                    aria-label={`Shop ${cat.name}`}
+                    className="group relative block aspect-[4/5] rounded-2xl overflow-hidden bg-[#171717] shadow-md cursor-pointer text-left"
+                  >
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-85"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/90 via-[#111111]/25 to-transparent" />
+
+                    <div className="absolute inset-x-4 bottom-4 p-4 rounded-xl bg-white/12 backdrop-blur-md border border-white/20 text-white transition-transform duration-300 group-hover:-translate-y-1">
+                      <p className="text-[10px] uppercase tracking-[0.18em] text-[#E8DFD0]/80">
+                        {cat.countLabel}
+                      </p>
+                      <h3 className="mt-1 font-serif text-xl font-medium">{cat.name}</h3>
+                      <button
+                        type="button"
+                        onClick={handleCategoryNavigate}
+                        className="mt-2.5 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-[#B79B72] hover:text-white font-semibold transition-colors"
+                      >
+                        <span>Shop Now</span>
+                        <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-[#171717]/8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                  Just Landed
+                </span>
+                <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+                  New Arrivals
+                </h2>
+              </div>
+              <SafeLink
+                to="/new-arrivals"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] hover:text-[#B79B72] transition-colors"
+              >
+                Explore New Arrivals
+                <Icon name="arrowRight" className="w-4 h-4" />
+              </SafeLink>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {newArrivals.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+
+          <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="relative rounded-3xl overflow-hidden bg-[#E8DFD0] border border-[#171717]/10 shadow-md grid grid-cols-1 lg:grid-cols-12">
+              <div className="lg:col-span-6 p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
+                <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                  Signature Capsule
+                </span>
+                <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#111111] leading-tight">
+                  CURATED FOR YOUR EVERYDAY.
+                </h2>
+                <p className="mt-5 text-sm sm:text-base text-[#171717]/80 leading-relaxed max-w-md">
+                  Thoughtfully selected styles that bring comfort, confidence, and character together.
+                </p>
+                <div className="mt-8">
+                  <SafeLink
+                    to="/collections"
+                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#111111] hover:bg-[#292929] text-white text-xs uppercase tracking-[0.18em] font-semibold transition-colors"
+                  >
+                    Shop Collection
+                    <Icon name="arrowRight" className="w-4 h-4" />
+                  </SafeLink>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 relative min-h-[320px] sm:min-h-[420px]">
+                <img
+                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80"
+                  alt="Curated Everyday Collection"
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                  Most Coveted
+                </span>
+                <h2 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+                  Best Sellers
+                </h2>
+              </div>
+              <SafeLink
+                to="/shop?sort=bestselling"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] hover:text-[#B79B72] transition-colors"
+              >
+                View All Bestsellers
+                <Icon name="arrowRight" className="w-4 h-4" />
+              </SafeLink>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {bestSellers.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
+
+          <section
+            id="brand-story"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#E8DFD0]/55 border-t border-[#171717]/8"
+          >
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+                <img
+                  src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80"
+                  alt="VELNORA Atelier Craft"
+                  loading="lazy"
+                  className="rounded-2xl aspect-[3/4] object-cover w-full shadow-md"
+                />
+                <img
+                  src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80"
+                  alt="VELNORA Textile Architecture"
+                  loading="lazy"
+                  className="rounded-2xl aspect-[3/4] object-cover w-full mt-8 shadow-md"
+                />
+              </div>
+
+              <div className="lg:col-span-6">
+                <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                  Brand Philosophy
+                </span>
+                <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#111111] leading-tight">
+                  MORE THAN FASHION. IT&apos;S YOUR IDENTITY.
+                </h2>
+                <p className="mt-5 text-sm sm:text-base text-[#171717]/80 leading-relaxed">
+                  At VELNORA, we believe style is a reflection of who you are. Our collections combine contemporary design, everyday comfort, and timeless inspiration.
+                </p>
+                <div className="mt-8">
+                  <button
+                    type="button"
+                    onClick={() => setStoryModalOpen(true)}
+                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full border border-[#111111] hover:bg-[#111111] text-[#111111] hover:text-white text-xs uppercase tracking-[0.18em] font-semibold transition-all"
+                  >
+                    Explore Our Story
+                    <Icon name="arrowRight" className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <PromotionalSection />
+
+          {storyModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                onClick={() => setStoryModalOpen(false)}
+                className="fixed inset-0 bg-[#111111]/70 backdrop-blur-sm"
+              />
+              <div className="relative w-full max-w-xl rounded-3xl bg-[#F7F5F0] text-[#111111] p-7 sm:p-9 shadow-2xl border border-[#171717]/10 z-10">
+                <div className="flex items-center justify-between pb-4 border-b border-[#171717]/10">
+                  <span className="text-xs uppercase tracking-[0.2em] text-[#B79B72] font-semibold">
+                    Inside VELNORA
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStoryModalOpen(false)}
+                    aria-label="Close story modal"
+                    className="p-2 rounded-full hover:bg-[#E8DFD0]"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
+                </div>
+                <h3 className="mt-5 font-serif text-2xl sm:text-3xl font-semibold">
+                  Crafted for Modern Individuality
+                </h3>
+                <p className="mt-4 text-sm text-[#171717]/80 leading-relaxed">
+                  Every VELNORA silhouette begins with tactile fabric selection—from heavyweight organic cotton jersey and crisp poplin to supple leather goods and refined daily essentials. Designed with clean lines and enduring proportions, our pieces transition effortlessly across seasons and settings.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <SafeLink
+                    to="/shop"
+                    onClick={() => setStoryModalOpen(false)}
+                    className="px-6 py-3 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.16em] font-semibold"
+                  >
+                    Explore Collection
+                  </SafeLink>
+                  <button
+                    type="button"
+                    onClick={() => setStoryModalOpen(false)}
+                    className="px-6 py-3 rounded-full border border-[#171717]/20 text-xs uppercase tracking-[0.16em] font-medium"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const ShopPage = ({ presetCategory = null, presetMode = null }) => {
+      const location = useSafeLocation();
+      const navigate = useSafeNavigate();
+      const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+
+      const initialQuery = searchParams.get('q') || '';
+      const initialCategory = presetCategory || searchParams.get('category') || 'All';
+      const initialSort =
+        searchParams.get('sort') || (presetMode === 'new' ? 'newest' : 'featured');
+
+      const [searchTerm, setSearchTerm] = useState(initialQuery);
+      const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+      const [selectedSize, setSelectedSize] = useState('All');
+      const [selectedColor, setSelectedColor] = useState('All');
+      const [minPrice, setMinPrice] = useState('');
+      const [maxPrice, setMaxPrice] = useState('');
+      const [sortBy, setSortBy] = useState(initialSort);
+      const [onlyNew, setOnlyNew] = useState(presetMode === 'new');
+      const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+      useEffect(() => {
+        setSearchTerm(searchParams.get('q') || '');
+        setSelectedCategory(presetCategory || searchParams.get('category') || 'All');
+        setOnlyNew(presetMode === 'new');
+        if (searchParams.get('sort')) {
+          setSortBy(searchParams.get('sort'));
+        } else if (presetMode === 'new') {
+          setSortBy('newest');
+        }
+      }, [presetCategory, presetMode, searchParams]);
+
+      const allCategories = ['All', 'Men', 'Women', 'Streetwear', 'Accessories'];
+      const sizeGroups = [
+        { label: 'Apparel', items: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+        { label: 'Bottoms (Waist)', items: ['28', '30', '32', '34', '36'] },
+        { label: 'Footwear', items: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'] },
+        { label: 'Accessories', items: ['One Size', '40mm', '42mm', 'S/M', 'L/XL'] }
+      ];
+      const allColors = useMemo(() => {
+        const set = new Set();
+        PRODUCTS_DATA.forEach((p) => p.colors.forEach((c) => set.add(c)));
+        return ['All', ...Array.from(set)];
+      }, []);
+
+      const filteredProducts = useMemo(() => {
+        return PRODUCTS_DATA.filter((product) => {
+          if (searchTerm.trim()) {
+            const q = searchTerm.toLowerCase();
+            if (!product.name.toLowerCase().includes(q) && !product.category.toLowerCase().includes(q)) {
+              return false;
+            }
+          }
+          if (selectedCategory !== 'All' && product.category !== selectedCategory) return false;
+          if (onlyNew && !product.isNew) return false;
+          if (selectedSize !== 'All' && !product.sizes.includes(selectedSize)) return false;
+          if (selectedColor !== 'All' && !product.colors.includes(selectedColor)) return false;
+          if (minPrice !== '' && product.price < Number(minPrice)) return false;
+          if (maxPrice !== '' && product.price > Number(maxPrice)) return false;
+          return true;
+        }).sort((a, b) => {
+          switch (sortBy) {
+            case 'price-asc':
+              return a.price - b.price;
+            case 'price-desc':
+              return b.price - a.price;
+            case 'newest':
+              return Number(b.isNew) - Number(a.isNew);
+            case 'bestselling':
+              return Number(b.isBestSeller) - Number(a.isBestSeller);
+            default:
+              return 0;
+          }
+        });
+      }, [searchTerm, selectedCategory, onlyNew, selectedSize, selectedColor, minPrice, maxPrice, sortBy]);
+
+      const clearAllFilters = () => {
+        setSearchTerm('');
+        setSelectedCategory(presetCategory || 'All');
+        setSelectedSize('All');
+        setSelectedColor('All');
+        setMinPrice('');
+        setMaxPrice('');
+        setOnlyNew(presetMode === 'new');
+        setSortBy('featured');
+        if (location.search) navigate(location.pathname);
+      };
+
+      const pageHeading = useMemo(() => {
+        if (presetMode === 'new') return 'New Arrivals';
+        if (presetMode === 'collections') return 'Curated Collections';
+        if (selectedCategory !== 'All') return `${selectedCategory} Collection`;
+        return 'All Fashion Pieces';
+      }, [presetMode, selectedCategory]);
+
+      const FilterControlsContent = () => (
+        <div className="space-y-7">
+          <div>
+            <label className="block text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] mb-2.5">
+              Search
+            </label>
+            <div className="relative">
+              <Icon name="search" className="w-4 h-4 text-[#171717]/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Name or category..."
+                className="w-full rounded-xl bg-white border border-[#171717]/15 pl-10 pr-3 py-2.5 text-sm text-[#111111] focus:outline-none focus:border-[#111111]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] mb-3">
+              Category
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {allCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                    selectedCategory === cat
+                      ? 'bg-[#111111] text-white shadow-sm'
+                      : 'bg-white border border-[#171717]/12 text-[#171717] hover:border-[#111111]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111]">
+                Size
+              </h4>
+              {selectedSize !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSize('All')}
+                  className="text-[11px] text-[#B79B72] font-semibold hover:underline"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedSize('All')}
+              className={`w-full mb-3 py-2 px-3 rounded-xl text-xs font-medium transition-all ${
+                selectedSize === 'All'
+                  ? 'bg-[#111111] text-white'
+                  : 'bg-white border border-[#171717]/12 text-[#171717] hover:border-[#111111]'
+              }`}
+            >
+              All Sizes
+            </button>
+
+            <div className="space-y-3">
+              {sizeGroups.map((group) => (
+                <div key={group.label}>
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#171717]/50 font-semibold mb-1.5">
+                    {group.label}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.items.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => setSelectedSize(size)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all ${
+                          selectedSize === size
+                            ? 'bg-[#111111] text-white'
+                            : 'bg-white border border-[#171717]/12 text-[#171717] hover:border-[#111111]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] mb-3">
+              Colour
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {allColors.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => setSelectedColor(color)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
+                    selectedColor === color
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-white border border-[#171717]/12 text-[#171717] hover:border-[#111111]'
+                  }`}
+                >
+                  {color !== 'All' && (
+                    <span
+                      style={{ backgroundColor: COLOR_HEX_MAP[color] || '#DDD' }}
+                      className="w-3 h-3 rounded-full border border-black/20"
+                    />
+                  )}
+                  <span>{color}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] mb-3">
+              Price Range (₹)
+            </h4>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-[#171717]/60 mb-1">Min Price</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  placeholder="500"
+                  className="w-full rounded-xl bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#111111]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-[#171717]/60 mb-1">Max Price</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="3500"
+                  className="w-full rounded-xl bg-white border border-[#171717]/15 px-3 py-2 text-sm focus:outline-none focus:border-[#111111]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="w-full py-3 px-4 rounded-xl border border-[#171717]/20 hover:bg-[#E8DFD0]/70 text-xs uppercase tracking-[0.16em] font-semibold text-[#111111] transition-colors"
+          >
+            Clear Filters
+          </button>
+        </div>
+      );
+
+      return (
+        <div className="min-h-screen bg-[#F7F5F0] text-[#111111] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="pb-8 border-b border-[#171717]/10">
+              <nav className="text-xs text-[#171717]/60 flex items-center gap-2 mb-3">
+                <SafeLink to="/" className="hover:text-[#111111]">Home</SafeLink>
+                <span>/</span>
+                <span className="text-[#111111] font-medium">{pageHeading}</span>
+              </nav>
+
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                  <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-[#111111]">
+                    {pageHeading}
+                  </h1>
+                  <p className="mt-2 text-sm text-[#171717]/70">
+                    Showing {filteredProducts.length} of {PRODUCTS_DATA.length} curated styles
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#171717]/15 text-xs uppercase tracking-[0.15em] font-semibold"
+                  >
+                    <Icon name="sliders" className="w-4 h-4" />
+                    Filters
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="sort-select" className="text-xs uppercase tracking-[0.14em] text-[#171717]/65 font-medium">
+                      Sort:
+                    </label>
+                    <select
+                      id="sort-select"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="rounded-xl bg-white border border-[#171717]/15 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#111111] focus:outline-none focus:border-[#111111]"
+                    >
+                      <option value="featured">Featured</option>
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                      <option value="newest">Newest</option>
+                      <option value="bestselling">Best Selling</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <aside className="hidden lg:block lg:col-span-3 sticky top-28 rounded-2xl bg-white/75 backdrop-blur-md border border-[#171717]/10 p-6 shadow-sm">
+                <FilterControlsContent />
+              </aside>
+
+              <div className="lg:col-span-9">
+                {filteredProducts.length === 0 ? (
+                  <div className="rounded-3xl bg-white/80 border border-[#171717]/10 p-12 text-center">
+                    <h2 className="font-serif text-2xl font-semibold text-[#111111]">
+                      No Matching Pieces Found
+                    </h2>
+                    <p className="mt-2 text-sm text-[#171717]/70 max-w-md mx-auto">
+                      Try adjusting your search keywords, price range, size, or colour filters.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="mt-6 px-7 py-3 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.16em] font-semibold"
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                    {filteredProducts.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {mobileFiltersOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex items-end">
+              <div
+                onClick={() => setMobileFiltersOpen(false)}
+                className="fixed inset-0 bg-[#111111]/60 backdrop-blur-sm"
+              />
+              <div className="relative w-full max-h-[88vh] rounded-t-3xl bg-[#F7F5F0] p-6 overflow-y-auto shadow-2xl border-t border-[#171717]/10 z-10">
+                <div className="flex items-center justify-between pb-4 border-b border-[#171717]/10 mb-5">
+                  <h3 className="font-serif text-xl font-semibold">Filter &amp; Refine</h3>
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(false)}
+                    aria-label="Close filters"
+                    className="p-2 rounded-xl hover:bg-[#E8DFD0]"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+                <FilterControlsContent />
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="mt-6 w-full py-3.5 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+                >
+                  Show {filteredProducts.length} Results
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const ProductDetailsPage = ({ productId }) => {
+      const navigate = useSafeNavigate();
+      const { addToCart } = useCart();
+
+      const product = useMemo(
+        () => PRODUCTS_DATA.find((item) => item.id === productId),
+        [productId]
+      );
+
+      const [activeImageIdx, setActiveImageIdx] = useState(0);
+      const [selectedSize, setSelectedSize] = useState('');
+      const [selectedColor, setSelectedColor] = useState('');
+      const [quantity, setQuantity] = useState(1);
+      const [validationError, setValidationError] = useState('');
+      const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+      useEffect(() => {
+        setActiveImageIdx(0);
+        setSelectedSize('');
+        setSelectedColor(product && product.colors.length === 1 ? product.colors[0] : '');
+        setQuantity(1);
+        setValidationError('');
+        setSizeGuideOpen(false);
+      }, [product]);
+
+      if (!product) {
+        return (
+          <div className="min-h-[70vh] bg-[#F7F5F0] flex flex-col items-center justify-center px-4 text-center">
+            <h1 className="font-serif text-3xl text-[#111111]">Product Not Found</h1>
+            <p className="mt-2 text-sm text-[#171717]/70">
+              The piece you are looking for may have moved to another capsule.
+            </p>
+            <SafeLink
+              to="/shop"
+              className="mt-6 px-7 py-3 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+            >
+              Return to Shop
+            </SafeLink>
+          </div>
+        );
+      }
+
+      const discount = calculateDiscount(product.price, product.originalPrice);
+      const sizeChart = SIZE_CHART_DATA[product.sizeType || 'apparel'];
+      const relatedProducts = PRODUCTS_DATA.filter(
+        (p) => p.category === product.category && p.id !== product.id
+      ).slice(0, 4);
+
+      const validateSelections = () => {
+        if (!selectedSize) {
+          setValidationError('Please select a size before proceeding.');
+          return false;
+        }
+        if (product.colors.length > 1 && !selectedColor) {
+          setValidationError('Please select a colour option before proceeding.');
+          return false;
+        }
+        setValidationError('');
+        return true;
+      };
+
+      const handleAddToCart = () => {
+        if (!validateSelections()) return;
+        addToCart(product, selectedSize, selectedColor || product.colors[0], quantity);
+      };
+
+      const handleBuyNow = () => {
+        if (!validateSelections()) return;
+        addToCart(product, selectedSize, selectedColor || product.colors[0], quantity);
+        navigate('/checkout');
+      };
+
+      return (
+        <div className="min-h-screen bg-[#F7F5F0] text-[#111111] py-8 sm:py-14 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <nav className="text-xs text-[#171717]/60 flex flex-wrap items-center gap-2 mb-8">
+              <SafeLink to="/" className="hover:text-[#111111]">Home</SafeLink>
+              <span>/</span>
+              <SafeLink to="/shop" className="hover:text-[#111111]">Shop</SafeLink>
+              <span>/</span>
+              <SafeLink
+                to={`/shop?category=${encodeURIComponent(product.category)}`}
+                className="hover:text-[#111111]"
+              >
+                {product.category}
+              </SafeLink>
+              <span>/</span>
+              <span className="text-[#111111] font-medium">{product.name}</span>
+            </nav>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="relative aspect-[4/5] w-full rounded-3xl overflow-hidden bg-white shadow-lg border border-[#171717]/8 group">
+                  <img
+                    src={product.images[activeImageIdx] || product.images[0]}
+                    alt={`${product.name} view ${activeImageIdx + 1}`}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  {discount > 0 && (
+                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#111111]/90 text-white text-xs font-semibold">
+                      {discount}% OFF
+                    </span>
+                  )}
+                </div>
+
+                {product.images.length > 1 && (
+                  <div className="flex items-center gap-3 overflow-x-auto pb-1">
+                    {product.images.map((imgUrl, idx) => (
+                      <button
+                        key={imgUrl}
+                        type="button"
+                        onClick={() => setActiveImageIdx(idx)}
+                        aria-label={`View image ${idx + 1}`}
+                        className={`w-20 sm:w-24 aspect-[4/5] rounded-xl overflow-hidden border-2 transition-all shrink-0 ${
+                          activeImageIdx === idx
+                            ? 'border-[#111111] scale-[1.02]'
+                            : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${product.name} thumbnail ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="rounded-3xl bg-white/85 backdrop-blur-xl border border-[#171717]/10 p-6 sm:p-8 shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs uppercase tracking-[0.2em] text-[#B79B72] font-semibold">
+                      {product.category}
+                    </span>
+                    <div className="inline-flex items-center gap-1 text-xs font-medium text-[#111111]">
+                      <Icon name="star" className="w-3.5 h-3.5 text-[#B79B72]" />
+                      <span>{product.rating}</span>
+                      <span className="text-[#171717]/50">({product.reviewsCount} reviews)</span>
+                    </div>
+                  </div>
+
+                  <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+                    {product.name}
+                  </h1>
+
+                  <div className="mt-4 flex items-baseline gap-3 flex-wrap">
+                    <span className="text-2xl font-bold text-[#111111]">
+                      {formatPrice(product.price)}
+                    </span>
+                    {product.originalPrice && (
+                      <span className="text-base text-[#171717]/45 line-through">
+                        {formatPrice(product.originalPrice)}
+                      </span>
+                    )}
+                    {discount > 0 && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#E8DFD0] text-[#111111] text-xs font-semibold">
+                        Save {discount}%
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-5 text-sm text-[#171717]/80 leading-relaxed">
+                    {product.description}
+                  </p>
+
+                  <div className="mt-6">
+                    <span className="block text-xs uppercase tracking-[0.18em] font-semibold">
+                      Colour:{' '}
+                      <span className="text-[#B79B72]">
+                        {selectedColor || (product.colors.length > 1 ? 'Select a colour' : product.colors[0])}
+                      </span>
+                    </span>
+                    <div className="mt-2.5 flex flex-wrap gap-2.5">
+                      {product.colors.map((color) => {
+                        const active = selectedColor === color;
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => {
+                              setSelectedColor(color);
+                              setValidationError('');
+                            }}
+                            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-medium transition-all ${
+                              active
+                                ? 'border-[#111111] bg-[#111111] text-white shadow-sm'
+                                : 'border-[#171717]/15 bg-white text-[#111111] hover:border-[#111111]'
+                            }`}
+                          >
+                            <span
+                              style={{ backgroundColor: COLOR_HEX_MAP[color] || '#CCCCCC' }}
+                              className="w-3.5 h-3.5 rounded-full border border-black/20"
+                            />
+                            <span>{color}</span>
+                            {active && <Icon name="check" className="w-3.5 h-3.5" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs uppercase tracking-[0.18em] font-semibold">
+                        Size: <span className="text-[#B79B72]">{selectedSize || 'Select a size'}</span>
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setSizeGuideOpen(true)}
+                        className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] font-semibold text-[#111111] hover:text-[#B79B72] underline underline-offset-4 transition-colors"
+                      >
+                        <Icon name="layout" className="w-3.5 h-3.5" />
+                        Size Guide
+                      </button>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                      {product.sizes.map((size) => {
+                        const active = selectedSize === size;
+                        const isLowStock = product.lowStockSizes && product.lowStockSizes.includes(size);
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSize(size);
+                              setValidationError('');
+                            }}
+                            className={`px-3 py-2.5 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
+                              active
+                                ? 'border-[#111111] bg-[#111111] text-white shadow-md scale-[1.02]'
+                                : 'border-[#171717]/15 bg-white text-[#111111] hover:border-[#111111]'
+                            }`}
+                          >
+                            <span className="text-xs font-semibold tracking-wider">{size}</span>
+                            <span
+                              className={`text-[9px] mt-0.5 tracking-wide ${
+                                active
+                                  ? 'text-[#E8DFD0]'
+                                  : isLowStock
+                                  ? 'text-amber-700 font-medium'
+                                  : 'text-[#171717]/45'
+                              }`}
+                            >
+                              {isLowStock ? 'Low Stock' : 'In Stock'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
+                    <span className="block text-xs uppercase tracking-[0.18em] font-semibold mb-2.5">
+                      Quantity
+                    </span>
+                    <div className="inline-flex items-center rounded-xl border border-[#171717]/15 bg-white">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        aria-label="Decrease quantity"
+                        className="p-3 text-[#111111] hover:bg-[#F7F5F0] rounded-l-xl transition-colors"
+                      >
+                        <Icon name="minus" className="w-4 h-4" />
+                      </button>
+                      <span className="px-5 text-sm font-semibold">{quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => q + 1)}
+                        aria-label="Increase quantity"
+                        className="p-3 text-[#111111] hover:bg-[#F7F5F0] rounded-r-xl transition-colors"
+                      >
+                        <Icon name="plus" className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {validationError && (
+                    <div
+                      className="mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-center gap-2"
+                      role="alert"
+                    >
+                      <Icon name="alert" className="w-4 h-4 shrink-0" />
+                      <span>{validationError}</span>
+                    </div>
+                  )}
+
+                  <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className="flex-1 py-4 px-6 rounded-full bg-[#111111] hover:bg-[#292929] text-white text-xs uppercase tracking-[0.18em] font-semibold transition-all shadow-lg flex items-center justify-center gap-2"
+                    >
+                      <Icon name="bag" className="w-4 h-4" />
+                      Add to Cart
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      className="flex-1 py-4 px-6 rounded-full bg-[#B79B72] hover:bg-[#c5aa82] text-[#111111] text-xs uppercase tracking-[0.18em] font-semibold transition-all shadow-md"
+                    >
+                      Buy Now
+                    </button>
+                  </div>
+
+                  <div className="mt-8 pt-6 border-t border-[#171717]/10 space-y-3 text-xs text-[#171717]/75">
+                    <div>
+                      <span className="font-semibold text-[#111111] uppercase tracking-wider">
+                        Material &amp; Composition:{' '}
+                      </span>
+                      <span>{product.fabric}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-[#111111] uppercase tracking-wider">
+                        Care Instructions:{' '}
+                      </span>
+                      <span>{product.care}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-[#111111] uppercase tracking-wider">
+                        Collections:{' '}
+                      </span>
+                      <span>{product.collections.join(', ')}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {relatedProducts.length > 0 && (
+              <section className="mt-20 pt-14 border-t border-[#171717]/10">
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#111111] mb-8">
+                  Complete the Silhouette
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                  {relatedProducts.map((rel) => (
+                    <ProductCard key={rel.id} product={rel} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {sizeGuideOpen && sizeChart && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                onClick={() => setSizeGuideOpen(false)}
+                className="fixed inset-0 bg-[#111111]/70 backdrop-blur-sm"
+              />
+              <div className="relative w-full max-w-2xl rounded-3xl bg-[#F7F5F0]/95 backdrop-blur-2xl text-[#111111] p-6 sm:p-8 shadow-2xl border border-[#171717]/12 max-h-[88vh] overflow-y-auto z-10">
+                <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#171717]/10">
+                  <div>
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#B79B72] font-semibold">
+                      VELNORA Fit Studio
+                    </span>
+                    <h3 className="mt-1 font-serif text-xl sm:text-2xl font-semibold">
+                      {sizeChart.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#171717]/65">{sizeChart.subtitle}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(false)}
+                    aria-label="Close size guide"
+                    className="p-2 rounded-full hover:bg-[#E8DFD0] shrink-0"
+                  >
+                    <Icon name="x" className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="mt-6 overflow-x-auto rounded-2xl border border-[#171717]/10 bg-white">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="bg-[#111111] text-[#F7F5F0]">
+                        {sizeChart.headers.map((head) => (
+                          <th key={head} className="py-3 px-4 font-semibold uppercase tracking-wider text-[11px]">
+                            {head}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#171717]/8">
+                      {sizeChart.rows.map((row) => {
+                        const isRowSelected = selectedSize === row[0];
+                        return (
+                          <tr
+                            key={row[0]}
+                            onClick={() => {
+                              if (product.sizes.includes(row[0])) {
+                                setSelectedSize(row[0]);
+                                setValidationError('');
+                              }
+                            }}
+                            className={`transition-colors ${
+                              product.sizes.includes(row[0]) ? 'cursor-pointer' : ''
+                            } ${isRowSelected ? 'bg-[#E8DFD0]/70 font-semibold' : 'hover:bg-[#F7F5F0]'}`}
+                          >
+                            {row.map((cell, idx) => (
+                              <td key={idx} className="py-3 px-4">
+                                {idx === 0 ? (
+                                  <span className="inline-flex items-center gap-2 font-bold text-[#111111]">
+                                    {cell}
+                                    {isRowSelected && (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#111111] text-white">
+                                        Selected
+                                      </span>
+                                    )}
+                                  </span>
+                                ) : (
+                                  <span className="text-[#171717]/80">{cell}</span>
+                                )}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#171717]/65">
+                  <span>Tip: Click any available size row above to select it directly.</span>
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(false)}
+                    className="px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.16em] font-semibold self-end sm:self-auto"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const CartPage = () => {
+      const navigate = useSafeNavigate();
+      const {
+        cartItems,
+        updateQuantity,
+        removeFromCart,
+        totalItems,
+        subtotal,
+        shippingFee,
+        totalAmount
+      } = useCart();
+
+      if (cartItems.length === 0) {
+        return (
+          <div className="min-h-[70vh] bg-[#F7F5F0] flex flex-col items-center justify-center px-4 py-16 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-[#E8DFD0] text-[#111111] flex items-center justify-center mb-5">
+              <Icon name="bag" className="w-7 h-7" />
+            </div>
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+              Your Shopping Bag is Empty
+            </h1>
+            <p className="mt-3 text-sm sm:text-base text-[#171717]/70 max-w-md">
+              Explore our curated ready-to-wear essentials, architectural outerwear, and minimalist accessories.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/shop')}
+              className="mt-8 inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#111111] hover:bg-[#292929] text-white text-xs uppercase tracking-[0.18em] font-semibold transition-colors cursor-pointer"
+            >
+              Explore Collection
+              <Icon name="arrowRight" className="w-4 h-4" />
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-[#F7F5F0] text-[#111111] py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[#171717]/10">
+              <div>
+                <span className="text-xs uppercase tracking-[0.2em] text-[#B79B72] font-semibold">
+                  Review Selection
+                </span>
+                <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-semibold">
+                  Shopping Bag ({totalItems} {totalItems === 1 ? 'Item' : 'Items'})
+                </h1>
+              </div>
+              <SafeLink
+                to="/shop"
+                className="text-xs uppercase tracking-[0.16em] font-semibold text-[#111111] hover:text-[#B79B72] inline-flex items-center gap-1.5"
+              >
+                Continue Shopping
+                <Icon name="arrowRight" className="w-4 h-4" />
+              </SafeLink>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+              <div className="lg:col-span-8 space-y-4">
+                {cartItems.map((item) => (
+                  <div
+                    key={item.key}
+                    className="p-4 sm:p-5 rounded-2xl bg-white/85 backdrop-blur-md border border-[#171717]/8 shadow-sm flex gap-4 sm:gap-6"
+                  >
+                    <SafeLink
+                      to={`/product/${item.productId}`}
+                      className="w-24 sm:w-28 aspect-[4/5] rounded-xl overflow-hidden bg-[#E8DFD0]/50 shrink-0"
+                    >
+                      <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                    </SafeLink>
+
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[11px] uppercase tracking-[0.15em] text-[#171717]/55">
+                            {item.category}
+                          </p>
+                          <SafeLink
+                            to={`/product/${item.productId}`}
+                            className="font-serif text-lg sm:text-xl font-medium text-[#111111] hover:text-[#B79B72]"
+                          >
+                            {item.name}
+                          </SafeLink>
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#171717]/75">
+                            <span className="px-2.5 py-0.5 rounded-md bg-[#F7F5F0] border border-[#171717]/10 font-medium">
+                              Size: {item.size}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F7F5F0] border border-[#171717]/10 font-medium">
+                              <span
+                                style={{ backgroundColor: COLOR_HEX_MAP[item.color] || '#CCC' }}
+                                className="w-2.5 h-2.5 rounded-full border border-black/20"
+                              />
+                              {item.color}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeFromCart(item.key)}
+                          aria-label={`Remove ${item.name}`}
+                          className="p-2 rounded-lg text-[#171717]/50 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        >
+                          <Icon name="trash" className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-[#171717]/8 flex items-center justify-between gap-4">
+                        <div className="inline-flex items-center rounded-xl border border-[#171717]/15 bg-[#F7F5F0]">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.key, item.quantity - 1)}
+                            disabled={item.quantity <= 1}
+                            aria-label="Decrease item quantity"
+                            className="p-2 text-[#111111] disabled:opacity-35 hover:bg-[#E8DFD0]/70 rounded-l-xl transition-colors"
+                          >
+                            <Icon name="minus" className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="px-3.5 text-xs sm:text-sm font-semibold">{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.key, item.quantity + 1)}
+                            aria-label="Increase item quantity"
+                            className="p-2 text-[#111111] hover:bg-[#E8DFD0]/70 rounded-r-xl transition-colors"
+                          >
+                            <Icon name="plus" className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="text-sm sm:text-base font-bold text-[#111111]">
+                            {formatPrice(item.price * item.quantity)}
+                          </p>
+                          <p className="text-[11px] text-[#171717]/55">{formatPrice(item.price)} each</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="lg:col-span-4">
+                <div className="sticky top-28 rounded-3xl bg-white/90 backdrop-blur-xl border border-[#171717]/10 p-6 sm:p-7 shadow-sm">
+                  <h2 className="font-serif text-2xl font-semibold text-[#111111] pb-4 border-b border-[#171717]/10">
+                    Order Summary
+                  </h2>
+
+                  <div className="mt-5 space-y-3 text-sm">
+                    <div className="flex justify-between text-[#171717]/75">
+                      <span>Items ({totalItems})</span>
+                      <span>{formatPrice(subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#171717]/75">
+                      <span>Shipping</span>
+                      <span className="text-emerald-700 font-medium">
+                        {shippingFee === 0 ? 'Complimentary' : formatPrice(shippingFee)}
+                      </span>
+                    </div>
+                    <div className="pt-4 border-t border-[#171717]/10 flex justify-between text-base font-bold text-[#111111]">
+                      <span>Total</span>
+                      <span>{formatPrice(totalAmount)}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-7 space-y-3">
+                    <SafeLink
+                      to="/checkout"
+                      className="w-full py-4 px-6 rounded-full bg-[#111111] hover:bg-[#292929] text-white text-xs uppercase tracking-[0.18em] font-semibold transition-colors flex items-center justify-center gap-2 shadow-lg"
+                    >
+                      Proceed to Checkout
+                      <Icon name="arrowRight" className="w-4 h-4" />
+                    </SafeLink>
+                    <SafeLink
+                      to="/shop"
+                      className="w-full py-3.5 px-6 rounded-full border border-[#171717]/18 hover:bg-[#E8DFD0]/50 text-[#111111] text-xs uppercase tracking-[0.16em] font-medium transition-colors flex items-center justify-center"
+                    >
+                      Continue Shopping
+                    </SafeLink>
+                  </div>
+
+                  <p className="mt-5 text-[11px] text-[#171717]/55 text-center leading-relaxed">
+                    Demo Store Notice: Cart items are saved locally in your browser.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const CheckoutPage = () => {
+      const navigate = useSafeNavigate();
+      const { cartItems, subtotal, totalAmount, totalItems, clearCart, setLastOrder } = useCart();
+
+      const [formData, setFormData] = useState({
+        fullName: '',
+        email: '',
+        mobile: '',
+        address: '',
+        city: '',
+        state: '',
+        pinCode: ''
+      });
+      const [paymentMethod, setPaymentMethod] = useState('Cash on Delivery');
+      const [errors, setErrors] = useState({});
+      const [simulatingPayment, setSimulatingPayment] = useState(false);
+
+      if (cartItems.length === 0) {
+        return (
+          <div className="min-h-[70vh] bg-[#F7F5F0] flex flex-col items-center justify-center px-4 text-center">
+            <h1 className="font-serif text-3xl text-[#111111]">No Items to Checkout</h1>
+            <p className="mt-2 text-sm text-[#171717]/70">
+              Add items to your shopping bag before proceeding to the demo checkout.
+            </p>
+            <SafeLink
+              to="/shop"
+              className="mt-6 px-7 py-3 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+            >
+              Browse Collection
+            </SafeLink>
+          </div>
+        );
+      }
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
+      };
+
+      const validateForm = () => {
+        const nextErrors = {};
+        if (!formData.fullName.trim()) nextErrors.fullName = 'Full name is required.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+          nextErrors.email = 'Please enter a valid email address.';
+        }
+        if (!/^[0-9+\-\s]{8,15}$/.test(formData.mobile.trim())) {
+          nextErrors.mobile = 'Please enter a valid mobile number.';
+        }
+        if (!formData.address.trim()) nextErrors.address = 'Complete delivery address is required.';
+        if (!formData.city.trim()) nextErrors.city = 'City is required.';
+        if (!formData.state.trim()) nextErrors.state = 'State is required.';
+        if (!/^[0-9]{4,10}$/.test(formData.pinCode.trim())) {
+          nextErrors.pinCode = 'Please enter a valid PIN code.';
+        }
+        setErrors(nextErrors);
+        return Object.keys(nextErrors).length === 0;
+      };
+
+      const handlePlaceDemoOrder = (e) => {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        setSimulatingPayment(true);
+        setTimeout(() => {
+          const randomDigits = Math.floor(10000 + Math.random() * 90000);
+          const orderRecord = {
+            orderId: `VLN-2026-${randomDigits}`,
+            placedAt: new Date().toLocaleString('en-IN', {
+              dateStyle: 'medium',
+              timeStyle: 'short'
+            }),
+            customer: { ...formData },
+            items: cartItems,
+            totalAmount,
+            paymentMethod
+          };
+          setLastOrder(orderRecord);
+          clearCart();
+          setSimulatingPayment(false);
+          navigate('/order-confirmation');
+        }, 500);
+      };
+
+      return (
+        <div className="min-h-screen bg-[#F7F5F0] text-[#111111] py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="mb-6 rounded-2xl bg-[#E8DFD0] border border-[#B79B72]/50 px-5 py-4 flex items-start gap-3">
+              <Icon name="sparkles" className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+              <div className="text-xs sm:text-sm text-[#111111]">
+                <span className="font-bold uppercase tracking-wider">Demonstration Checkout Only: </span>
+                <span>
+                  This checkout is a simulated frontend experience. No real payment is processed, no money is charged, and no actual items are shipped.
+                </span>
+              </div>
+            </div>
+
+            <h1 className="font-serif text-3xl sm:text-4xl font-semibold mb-8">Demo Checkout</h1>
+
+            <form onSubmit={handlePlaceDemoOrder} noValidate className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="rounded-3xl bg-white/90 backdrop-blur-md border border-[#171717]/10 p-6 sm:p-8 shadow-sm">
+                  <h2 className="font-serif text-2xl font-semibold mb-5">Demo Customer Information</h2>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                        placeholder="Aarav Sharma"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.fullName && <p className="mt-1 text-xs text-red-600">{errors.fullName}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="aarav@example.com"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        Mobile Number *
+                      </label>
+                      <input
+                        type="tel"
+                        name="mobile"
+                        value={formData.mobile}
+                        onChange={handleChange}
+                        placeholder="9876543210"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.mobile && <p className="mt-1 text-xs text-red-600">{errors.mobile}</p>}
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        Complete Address *
+                      </label>
+                      <textarea
+                        name="address"
+                        rows="2"
+                        value={formData.address}
+                        onChange={handleChange}
+                        placeholder="House / Flat No., Street, Landmark"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.address && <p className="mt-1 text-xs text-red-600">{errors.address}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        City *
+                      </label>
+                      <input
+                        type="text"
+                        name="city"
+                        value={formData.city}
+                        onChange={handleChange}
+                        placeholder="Mumbai"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.city && <p className="mt-1 text-xs text-red-600">{errors.city}</p>}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        State *
+                      </label>
+                      <input
+                        type="text"
+                        name="state"
+                        value={formData.state}
+                        onChange={handleChange}
+                        placeholder="Maharashtra"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.state && <p className="mt-1 text-xs text-red-600">{errors.state}</p>}
+                    </div>
+
+                    <div className="sm:col-span-2 sm:w-1/2">
+                      <label className="block text-xs uppercase tracking-[0.14em] font-semibold mb-1.5">
+                        PIN Code *
+                      </label>
+                      <input
+                        type="text"
+                        name="pinCode"
+                        value={formData.pinCode}
+                        onChange={handleChange}
+                        placeholder="400001"
+                        className="w-full rounded-xl bg-[#F7F5F0]/60 border border-[#171717]/15 px-4 py-3 text-sm focus:outline-none focus:border-[#111111]"
+                      />
+                      {errors.pinCode && <p className="mt-1 text-xs text-red-600">{errors.pinCode}</p>}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-3xl bg-white/90 backdrop-blur-md border border-[#171717]/10 p-6 sm:p-8 shadow-sm">
+                  <h2 className="font-serif text-2xl font-semibold mb-2">Demo Payment Method</h2>
+                  <p className="text-xs text-[#171717]/65 mb-5">
+                    No card numbers, CVVs, UPI PINs, or banking credentials are requested or collected.
+                  </p>
+
+                  <div className="space-y-3">
+                    {[
+                      {
+                        value: 'Cash on Delivery',
+                        title: 'Cash on Delivery',
+                        desc: 'Simulated cash on delivery selection for demo order confirmation.'
+                      },
+                      {
+                        value: 'Online Payment – Demo Only',
+                        title: 'Online Payment – Demo Only',
+                        desc: 'Simulates an instant online payment success message. No money is charged.'
+                      }
+                    ].map((opt) => {
+                      const active = paymentMethod === opt.value;
+                      return (
+                        <label
+                          key={opt.value}
+                          className={`flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all ${
+                            active ? 'border-[#111111] bg-[#F7F5F0]' : 'border-[#171717]/12 bg-white hover:border-[#171717]/40'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value={opt.value}
+                            checked={active}
+                            onChange={(e) => setPaymentMethod(e.target.value)}
+                            className="mt-1 accent-[#111111]"
+                          />
+                          <div>
+                            <p className="text-sm font-semibold text-[#111111]">{opt.title}</p>
+                            <p className="text-xs text-[#171717]/65 mt-0.5">{opt.desc}</p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  {paymentMethod === 'Online Payment – Demo Only' && (
+                    <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2">
+                      <Icon name="checkCircle" className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span>
+                        Simulated Online Payment ready: Clicking Place Demo Order will simulate a successful payment with zero charges.
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="sticky top-28 rounded-3xl bg-white/95 backdrop-blur-xl border border-[#171717]/10 p-6 sm:p-8 shadow-sm">
+                  <h2 className="font-serif text-2xl font-semibold pb-4 border-b border-[#171717]/10">
+                    Order Summary ({totalItems})
+                  </h2>
+
+                  <div className="mt-4 max-h-72 overflow-y-auto divide-y divide-[#171717]/8 pr-1">
+                    {cartItems.map((item) => (
+                      <div key={item.key} className="py-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="w-12 h-14 rounded-lg object-cover shrink-0 bg-[#E8DFD0]"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-[#111111] truncate">{item.name}</p>
+                            <p className="text-[11px] text-[#171717]/60">
+                              Size: {item.size} • {item.color} • Qty: {item.quantity}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-sm font-semibold shrink-0">
+                          {formatPrice(item.price * item.quantity)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-[#171717]/10 space-y-2.5 text-sm">
+                    <div className="flex justify-between text-[#171717]/75">
+                      <span>Subtotal</span>
+                      <span>{formatPrice(subtotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#171717]/75">
+                      <span>Shipping</span>
+                      <span className="text-emerald-700 font-medium">Free</span>
+                    </div>
+                    <div className="pt-3 border-t border-[#171717]/10 flex justify-between text-base font-bold text-[#111111]">
+                      <span>Total Amount</span>
+                      <span>{formatPrice(totalAmount)}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={simulatingPayment}
+                    className="mt-7 w-full py-4 px-6 rounded-full bg-[#111111] hover:bg-[#292929] disabled:opacity-60 text-white text-xs uppercase tracking-[0.18em] font-semibold transition-all shadow-lg flex items-center justify-center gap-2"
+                  >
+                    <span>{simulatingPayment ? 'Simulating Demo Order...' : 'Place Demo Order'}</span>
+                    <Icon name="arrowRight" className="w-4 h-4" />
+                  </button>
+
+                  <p className="mt-4 text-[11px] text-[#171717]/55 text-center">
+                    Demo Store – Orders and payments are simulated.
+                  </p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    };
+
+    const OrderConfirmationPage = () => {
+      const { lastOrder } = useCart();
+
+      if (!lastOrder) {
+        return (
+          <div className="min-h-[70vh] bg-[#F7F5F0] flex flex-col items-center justify-center px-4 text-center">
+            <h1 className="font-serif text-3xl text-[#111111]">No Recent Demo Order Found</h1>
+            <p className="mt-2 text-sm text-[#171717]/70 max-w-md">
+              Explore our collection and complete the demo checkout to preview the order confirmation experience.
+            </p>
+            <SafeLink
+              to="/shop"
+              className="mt-6 px-7 py-3.5 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+            >
+              Go to Shop
+            </SafeLink>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-[#F7F5F0] text-[#111111] py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-[#171717]/10 p-6 sm:p-10 shadow-lg">
+            <div className="text-center">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+                <Icon name="checkCircle" className="w-9 h-9" />
+              </div>
+              <span className="text-xs uppercase tracking-[0.22em] text-[#B79B72] font-semibold">
+                Demo Order Receipt
+              </span>
+              <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#111111]">
+                YOUR ORDER HAS BEEN PLACED!
+              </h1>
+              <p className="mt-2 text-xs sm:text-sm text-[#171717]/65">
+                Demo Order ID: <span className="font-mono font-bold text-[#111111]">{lastOrder.orderId}</span> •{' '}
+                {lastOrder.placedAt}
+              </p>
+            </div>
+
+            <div className="mt-7 rounded-2xl bg-[#E8DFD0]/75 border border-[#B79B72]/50 p-4 sm:p-5 text-xs sm:text-sm text-[#111111] leading-relaxed">
+              <p className="font-semibold">
+                This is a demonstration website. Your order is a demo order only. No actual payment has been collected and no products will be shipped.
+              </p>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-[#F7F5F0] rounded-2xl p-5 border border-[#171717]/8">
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.15em] text-[#171717]/55 block">
+                  Customer Name
+                </span>
+                <span className="font-semibold text-[#111111]">{lastOrder.customer.fullName}</span>
+              </div>
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.15em] text-[#171717]/55 block">
+                  Selected Payment Method
+                </span>
+                <span className="font-semibold text-[#111111]">{lastOrder.paymentMethod}</span>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-[#171717]/55 block">
+                  Delivery Address (Demo)
+                </span>
+                <span className="text-[#171717]/80">
+                  {lastOrder.customer.address}, {lastOrder.customer.city}, {lastOrder.customer.state} -{' '}
+                  {lastOrder.customer.pinCode}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-7">
+              <h2 className="font-serif text-xl font-semibold mb-3">Ordered Products</h2>
+              <div className="divide-y divide-[#171717]/10 border-t border-b border-[#171717]/10">
+                {lastOrder.items.map((item) => (
+                  <div key={item.key} className="py-3.5 flex items-center justify-between gap-4 text-sm">
+                    <div className="flex items-center gap-3">
+                      <img src={item.image} alt={item.name} className="w-12 h-14 rounded-lg object-cover bg-[#E8DFD0]" />
+                      <div>
+                        <p className="font-medium text-[#111111]">{item.name}</p>
+                        <p className="text-xs text-[#171717]/60">
+                          Size: {item.size} • Colour: {item.color} • Qty: {item.quantity}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="font-semibold">{formatPrice(item.price * item.quantity)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between text-base sm:text-lg font-bold text-[#111111]">
+                <span>Total Amount</span>
+                <span>{formatPrice(lastOrder.totalAmount)}</span>
+              </div>
+            </div>
+
+            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <SafeLink
+                to="/shop"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#111111] hover:bg-[#292929] text-white text-xs uppercase tracking-[0.18em] font-semibold text-center transition-colors"
+              >
+                Continue Shopping
+              </SafeLink>
+              <SafeLink
+                to="/"
+                className="w-full sm:w-auto px-8 py-4 rounded-full border border-[#171717]/20 hover:bg-[#E8DFD0]/60 text-[#111111] text-xs uppercase tracking-[0.18em] font-semibold text-center transition-colors"
+              >
+                Back to Home
+              </SafeLink>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const NotFoundPage = () => (
+      <div className="min-h-[70vh] bg-[#F7F5F0] flex flex-col items-center justify-center px-4 text-center">
+        <span className="text-xs uppercase tracking-[0.25em] text-[#B79B72] font-semibold">
+          404 • Page Not Found
+        </span>
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl font-semibold text-[#111111]">
+          Off the Runway
+        </h1>
+        <p className="mt-3 text-sm text-[#171717]/70 max-w-md">
+          The page you requested does not exist. Return to the VELNORA flagship to explore our collections.
+        </p>
+        <SafeLink
+          to="/"
+          className="mt-7 px-8 py-4 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+        >
+          Back to Home
+        </SafeLink>
+      </div>
+    );
+
+    // ========================================================================
+    // 8. ERROR BOUNDARY & APP SHELL
+    // ========================================================================
+    class ErrorBoundary extends Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false };
+      }
+      static getDerivedStateFromError() {
+        return { hasError: true };
+      }
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="min-h-screen bg-[#F7F5F0] text-[#111111] flex flex-col items-center justify-center p-6 text-center">
+              <h1 className="font-serif text-3xl font-semibold">VELNORA Preview Notice</h1>
+              <p className="mt-2 text-sm text-[#171717]/75 max-w-md">
+                A rendering issue occurred. Reload or return to the storefront home view.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.hash = '/';
+                  this.setState({ hasError: false });
+                }}
+                className="mt-6 px-7 py-3 rounded-full bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-semibold"
+              >
+                Reset Storefront
+              </button>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    const RouteRenderer = () => {
+      const { pathname } = useSafeLocation();
+
+      if (pathname === '/' || pathname === '') return <HomePage />;
+      if (pathname === '/shop') return <ShopPage />;
+      if (pathname === '/men') return <ShopPage presetCategory="Men" />;
+      if (pathname === '/women') return <ShopPage presetCategory="Women" />;
+      if (pathname === '/new-arrivals') return <ShopPage presetMode="new" />;
+      if (pathname === '/collections') return <ShopPage presetMode="collections" />;
+      if (pathname.startsWith('/product/')) {
+        const id = decodeURIComponent(pathname.replace('/product/', ''));
+        return <ProductDetailsPage productId={id} />;
+      }
+      if (pathname === '/cart') return <CartPage />;
+      if (pathname === '/checkout') return <CheckoutPage />;
+      if (pathname === '/order-confirmation') return <OrderConfirmationPage />;
+      return <NotFoundPage />;
+    };
+
+    const App = () => (
+      <ErrorBoundary>
+        <CartProvider>
+          <SafeRouter>
+            <div className="min-h-screen flex flex-col justify-between bg-[#F7F5F0] text-[#111111] selection:bg-[#B79B72] selection:text-white">
+              <TeamShareBar />
+              <Navbar />
+              <main className="flex-1">
+                <RouteRenderer />
+              </main>
+              <Footer />
+              <WhatsAppButton />
+              <ToastNotification />
+            </div>
+          </SafeRouter>
+        </CartProvider>
+      </ErrorBoundary>
+    );
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
